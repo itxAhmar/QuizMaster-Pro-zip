@@ -1,0 +1,43 @@
+{
+    "users": [
+        {
+            "id": "adm001",
+            "username": "admin",
+            "email": "admin@quizmaster.com",
+            "password": "scrypt:32768:8:1$m2pUSMl6OJr0XYDF$a9fb394653620dc9ea2a5079367bc2553a7aeb6924c2105c0e770bfb208883573a91ae91946385874acad747ebdf22f00ca6a00294bd1d9f079c8840e4a6277c",
+            "full_name": "Admin User",
+            "role": "admin",
+            "created_at": "2026-06-15T00:12:59.445982",
+            "is_active": true,
+            "quiz_attempts": [],
+            "assigned_quizzes": [],
+            "total_score": 0,
+            "rank": "Beginner",
+            "avatar": "fa-solid fa-crown",
+            "permissions": [
+                "manage_quizzes",
+                "manage_questions",
+                "manage_users",
+                "assign_quizzes",
+                "view_analytics",
+                "delete_any_result"
+            ],
+            "managed_quizzes": []
+        },
+        {
+            "id": "usr001",
+            "username": "student1",
+            "email": "student1@test.com",
+            "password": "scrypt:32768:8:1$72nZ5cqHFN7OTuAb$6c072d0a9573cf2f0f25dc7f66beb9e096e8f5f9eab87f409d0a8572d7d9a51138c098cefed69bfee5d2fcc3c8ebe627b6a75df9401c274672996f400a428ce8",
+            "full_name": "Test Student",
+            "role": "user",
+            "created_at": "2026-06-15T00:12:59.445998",
+            "is_active": true,
+            "quiz_attempts": [],
+            "assigned_quizzes": [],
+            "total_score": 0,
+            "rank": "Beginner",
+            "avatar": "fa-solid fa-user"
+        }
+    ]
+}

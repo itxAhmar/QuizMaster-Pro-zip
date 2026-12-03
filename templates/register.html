@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuizMaster Pro - Register</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='vendor/fontawesome/css/all.min.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/glass.css') }}">
+    <style>
+        .auth-card { width: 100%; max-width: 450px; padding: 40px 35px; }
+        .auth-card .logo { text-align: center; margin-bottom: 30px; }
+        .auth-card .logo h1 { font-size: 2em; font-weight: 800; }
+        .auth-card .logo p { color: var(--ink-dim); margin-top: 8px; font-size: 1.05em; }
+        .floating-icons { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+        .quiz-icon { position: absolute; font-size: 2em; color: var(--ink); opacity: 0.15; animation: float 20s infinite ease-in-out; }
+        @keyframes float {
+            0%, 100% { transform: translateY(100vh) rotate(0deg) scale(1); opacity: 0; }
+            10% { opacity: 0.15; }
+            50% { transform: translateY(50vh) rotate(180deg) scale(1.2); }
+            90% { opacity: 0.15; }
+            100% { transform: translateY(-100vh) rotate(360deg) scale(1); opacity: 0; }
+        }
+        .admin-checkbox { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; padding: 12px; background: rgba(255, 255, 255, 0.06); border: 1px solid var(--glass-line-soft); border-radius: 12px; cursor: pointer; transition: all 0.3s; }
+        .admin-checkbox:hover { background: rgba(0, 212, 255, 0.1); }
+        .admin-checkbox input[type="checkbox"] { width: 20px; height: 20px; cursor: pointer; accent-color: #7c5cff; flex-shrink: 0; }
+        .admin-checkbox label { cursor: pointer; font-weight: 600; color: var(--ink); margin: 0; display: flex; align-items: center; gap: 8px; }
+        .admin-checkbox label i { color: var(--accent-2); }
+        .overlay .loading-text { color: var(--accent-2); font-weight: 600; font-size: 1.1em; }
+        .overlay .success-text { font-size: 1.5em; color: #00c896; font-weight: 700; }
+        #errorMsg { display: none; font-size: 0.9em; }
+        #errorMsg.show { display: flex; animation: shake 0.5s; }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-10px); }
+            40% { transform: translateX(10px); }
+            60% { transform: translateX(-5px); }
+            80% { transform: translateX(5px); }
+        }
+        .links { text-align: center; margin-top: 20px; padding-top: 15px; border-top: 1px solid var(--glass-line-soft); }
+        .links a { color: var(--accent-2); text-decoration: none; font-weight: 700; }
+        .links a:hover { color: var(--ink); }
+        @media (max-height: 700px) { .auth-card { padding: 25px 20px; } }
+    </style>
+</head>
+<body>
+    <div class="aurora"><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span></div>
+    <div class="floating-icons" id="floatingIcons"></div>
+
+    <div class="overlay" id="loadingOverlay">
+        <i class="fa-solid fa-brain big-ic spin"></i>
+        <div class="loading-text">Creating your account...</div>
+    </div>
+
+    <div class="overlay" id="successOverlay">
+        <i class="fa-solid fa-wand-magic-sparkles big-ic ok"></i>
+        <div class="success-text">Account Created Successfully!</div>
+    </div>
+
+    <div class="center-wrap">
+        <div class="glass glass-strong glass-hover auth-card fade-up">
+            <div class="logo">
+                <div class="logo-mark"><i class="fa-solid fa-pen-to-square"></i></div>
+                <h1 class="grad-text">Join QuizMaster</h1>
+                <p>Start your quiz journey today</p>
+            </div>
+
+            <form id="registerForm">
+                <div class="field">
+                    <label for="fullName"><i class="fa-solid fa-user"></i> Full Name</label>
+                    <input type="text" class="input" id="fullName" required placeholder="Enter your full name">
+                </div>
+
+                <div class="field">
+                    <label for="username"><i class="fa-solid fa-id-card"></i> Username</label>
+                    <input type="text" class="input" id="username" required placeholder="Choose a username">
+                </div>
+
+                <div class="field">
+                    <label for="email"><i class="fa-solid fa-envelope"></i> Email</label>
+                    <input type="email" class="input" id="email" required placeholder="Enter your email">
+                </div>
+
+                <div class="field">
+                    <label for="password"><i class="fa-solid fa-lock"></i> Password</label>
+                    <div class="input-wrap">
+                        <input type="password" class="input" id="password" required placeholder="Create a password">
+                        <span class="trail-icon" onclick="togglePassword()"><i class="fa-solid fa-eye"></i></span>
+                    </div>
+                </div>
+
+                <div class="admin-checkbox" onclick="document.getElementById('isAdmin').click()">
+                    <input type="checkbox" id="isAdmin" onclick="event.stopPropagation()">
+                    <label for="isAdmin" onclick="event.stopPropagation()"><i class="fa-solid fa-crown"></i> Register as Admin</label>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block" id="submitBtn">
+                    <i class="fa-solid fa-rocket"></i> Create Account
+                </button>
+            </form>
+
+            <div class="alert alert-error" id="errorMsg"></div>
+
+            <div class="links">
+                <p class="muted">Already have an account? <a href="/login"><i class="fa-solid fa-key"></i> Login here</a></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const icons = ['fa-brain', 'fa-book-open', 'fa-circle-check', 'fa-circle-xmark', 'fa-bullseye', 'fa-lightbulb', 'fa-graduation-cap', 'fa-pen-to-square', 'fa-hashtag', 'fa-gamepad'];
+        const container = document.getElementById('floatingIcons');
+
+        for (let i = 0; i < 15; i++) {
+            const icon = document.createElement('div');
+            icon.className = 'quiz-icon';
+            const inner = document.createElement('i');
+            inner.className = 'fa-solid ' + icons[Math.floor(Math.random() * icons.length)];
+            icon.appendChild(inner);
+            icon.style.left = Math.random() * 100 + '%';
+            icon.style.animationDelay = Math.random() * 20 + 's';
+            icon.style.animationDuration = (15 + Math.random() * 10) + 's';
+            container.appendChild(icon);
+        }
+
+        function togglePassword() {
+            const input = document.getElementById('password');
+            input.type = input.type === 'password' ? 'text' : 'password';
+        }
+
+        function showError(message) {
+            const errorDiv = document.getElementById('errorMsg');
+            errorDiv.textContent = '';
+            const icon = document.createElement('i');
+            icon.className = 'fa-solid fa-circle-xmark';
+            errorDiv.appendChild(icon);
+            errorDiv.appendChild(document.createTextNode(' ' + message));
+            errorDiv.classList.add('show');
+        }
+
+        document.getElementById('registerForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const fullName = document.getElementById('fullName').value;
+            const username = document.getElementById('username').value;
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const isAdmin = document.getElementById('isAdmin').checked;
+
+            const errorDiv = document.getElementById('errorMsg');
+            const loadingOverlay = document.getElementById('loadingOverlay');
+            const successOverlay = document.getElementById('successOverlay');
+
+            errorDiv.classList.remove('show');
+            loadingOverlay.classList.add('active');
+
+            try {
+                const response = await fetch('/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        full_name: fullName,
+                        username,
+                        email,
+                        password,
+                        is_admin: isAdmin
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    loadingOverlay.classList.remove('active');
+                    successOverlay.classList.add('active');
+                    setTimeout(() => {
+                        window.location.href = '/login';
+                    }, 2000);
+                } else {
+                    loadingOverlay.classList.remove('active');
+                    showError(data.message);
+                }
+            } catch (err) {
+                loadingOverlay.classList.remove('active');
+                showError('Network error. Please try again.');
+            }
+        });
+    </script>
+</body>
+</html>

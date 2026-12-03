@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuizMaster Pro - Login</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='vendor/fontawesome/css/all.min.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/glass.css') }}">
+    <style>
+        .auth-card { width: 100%; max-width: 450px; padding: 40px 35px; }
+        .auth-card .logo { text-align: center; margin-bottom: 30px; }
+        .auth-card .logo h1 { font-size: 2em; font-weight: 800; }
+        .auth-card .logo p { color: var(--ink-dim); margin-top: 8px; font-size: 1.05em; }
+        .floating-icons { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+        .quiz-icon { position: absolute; font-size: 2em; color: var(--ink); opacity: 0.15; animation: float 20s infinite ease-in-out; }
+        @keyframes float {
+            0%, 100% { transform: translateY(100vh) rotate(0deg) scale(1); opacity: 0; }
+            10% { opacity: 0.15; }
+            50% { transform: translateY(50vh) rotate(180deg) scale(1.2); }
+            90% { opacity: 0.15; }
+            100% { transform: translateY(-100vh) rotate(360deg) scale(1); opacity: 0; }
+        }
+        .role-toggle { display: flex; justify-content: center; gap: 8px; margin-bottom: 25px; background: rgba(255, 255, 255, 0.06); padding: 5px; border-radius: 15px; border: 1px solid var(--glass-line-soft); }
+        .role-btn { padding: 10px 25px; border: none; border-radius: 12px; background: transparent; cursor: pointer; font-weight: 700; font-size: 0.95em; font-family: var(--font); transition: all 0.3s; color: var(--ink-dim); display: inline-flex; align-items: center; gap: 8px; }
+        .role-btn.active { background: var(--grad); color: #fff; box-shadow: 0 5px 20px rgba(124, 92, 255, 0.4); transform: scale(1.05); }
+        .role-btn:hover:not(.active) { color: var(--accent-2); background: rgba(0, 212, 255, 0.1); }
+        .overlay .loading-text { color: var(--accent-2); font-weight: 600; font-size: 1.2em; }
+        .overlay .success-text { font-size: 1.5em; color: #00c896; font-weight: 700; }
+        #errorMsg { display: none; }
+        #errorMsg.show { display: flex; animation: shake 0.5s; }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-10px); }
+            40% { transform: translateX(10px); }
+            60% { transform: translateX(-5px); }
+            80% { transform: translateX(5px); }
+        }
+        .links { text-align: center; margin-top: 25px; padding-top: 20px; border-top: 1px solid var(--glass-line-soft); }
+        .links a { color: var(--accent-2); text-decoration: none; font-weight: 700; }
+        .links a:hover { color: var(--ink); }
+        @media (max-height: 700px) { .auth-card { padding: 25px 20px; } }
+    </style>
+</head>
+<body>
+    <div class="aurora"><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span></div>
+    <div class="floating-icons" id="floatingIcons"></div>
+
+    <div class="overlay" id="loadingOverlay">
+        <i class="fa-solid fa-brain big-ic spin"></i>
+        <div class="loading-text">Loading your brain...</div>
+    </div>
+
+    <div class="overlay" id="successOverlay">
+        <i class="fa-solid fa-circle-check big-ic ok"></i>
+        <div class="success-text">Welcome back, QuizMaster!</div>
+    </div>
+
+    <div class="center-wrap">
+        <div class="glass glass-strong glass-hover auth-card fade-up">
+            <div class="logo">
+                <div class="logo-mark"><i class="fa-solid fa-bullseye"></i></div>
+                <h1 class="grad-text">QuizMaster Pro</h1>
+                <p>Test your knowledge, challenge your mind</p>
+            </div>
+
+            <div class="role-toggle">
+                <button class="role-btn active" onclick="setRole('user')"><i class="fa-solid fa-user"></i> Student</button>
+                <button class="role-btn" onclick="setRole('admin')"><i class="fa-solid fa-crown"></i> Admin</button>
+            </div>
+
+            <form id="loginForm">
+                <div class="field">
+                    <label for="username"><i class="fa-solid fa-user"></i> Username</label>
+                    <input type="text" class="input" id="username" required placeholder="Enter your username">
+                </div>
+
+                <div class="field">
+                    <label for="password"><i class="fa-solid fa-lock"></i> Password</label>
+                    <div class="input-wrap">
+                        <input type="password" class="input" id="password" required placeholder="Enter your password">
+                        <span class="trail-icon" onclick="togglePassword()"><i class="fa-solid fa-eye"></i></span>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block" id="submitBtn">
+                    <i class="fa-solid fa-rocket"></i> Start Quiz Journey
+                </button>
+            </form>
+
+            <div class="alert alert-error" id="errorMsg"></div>
+
+            <div class="links">
+                <p class="muted">New here? <a href="/register"><i class="fa-solid fa-pen-to-square"></i> Create Account</a></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const icons = ['fa-brain', 'fa-book-open', 'fa-circle-check', 'fa-circle-xmark', 'fa-bullseye', 'fa-lightbulb', 'fa-graduation-cap', 'fa-pen-to-square', 'fa-hashtag', 'fa-gamepad'];
+        const container = document.getElementById('floatingIcons');
+
+        for (let i = 0; i < 15; i++) {
+            const icon = document.createElement('div');
+            icon.className = 'quiz-icon';
+            const inner = document.createElement('i');
+            inner.className = 'fa-solid ' + icons[Math.floor(Math.random() * icons.length)];
+            icon.appendChild(inner);
+            icon.style.left = Math.random() * 100 + '%';
+            icon.style.animationDelay = Math.random() * 20 + 's';
+            icon.style.animationDuration = (15 + Math.random() * 10) + 's';
+            container.appendChild(icon);
+        }
+
+        let currentRole = 'user';
+
+        function setRole(role) {
+            currentRole = role;
+            document.querySelectorAll('.role-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            (event.target.closest ? event.target.closest('.role-btn') : event.target).classList.add('active');
+        }
+
+        function togglePassword() {
+            const input = document.getElementById('password');
+            input.type = input.type === 'password' ? 'text' : 'password';
+        }
+
+        function showError(message) {
+            const errorDiv = document.getElementById('errorMsg');
+            errorDiv.textContent = '';
+            const icon = document.createElement('i');
+            icon.className = 'fa-solid fa-circle-xmark';
+            errorDiv.appendChild(icon);
+            errorDiv.appendChild(document.createTextNode(' ' + message));
+            errorDiv.classList.add('show');
+        }
+
+        document.getElementById('loginForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const errorDiv = document.getElementById('errorMsg');
+            const loadingOverlay = document.getElementById('loadingOverlay');
+            const successOverlay = document.getElementById('successOverlay');
+
+            errorDiv.classList.remove('show');
+            loadingOverlay.classList.add('active');
+
+            try {
+                const response = await fetch('/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    loadingOverlay.classList.remove('active');
+                    successOverlay.classList.add('active');
+                    setTimeout(() => {
+                        window.location.href = data.redirect;
+                    }, 1500);
+                } else {
+                    loadingOverlay.classList.remove('active');
+                    showError(data.message);
+                }
+            } catch (err) {
+                loadingOverlay.classList.remove('active');
+                showError('Network error. Please try again.');
+            }
+        });
+    </script>
+</body>
+</html>

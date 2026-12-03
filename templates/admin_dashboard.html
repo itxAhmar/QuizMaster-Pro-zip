@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - QuizMaster Pro</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='vendor/fontawesome/css/all.min.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/glass.css') }}">
+    <style>
+        .section { padding: 24px; margin-bottom: 26px; }
+        .section-header { display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 20px; }
+        .section-title { font-size: 1.25em; font-weight: 700; }
+        .section-title i { color: var(--accent-2); margin-right: 8px; }
+        .bar-chart { display: flex; flex-direction: column; gap: 15px; }
+        .bar-item { display: flex; align-items: center; gap: 15px; }
+        .bar-label { width: 100px; flex: 0 0 100px; font-size: 0.9em; color: var(--ink-dim); }
+        .bar-track { flex: 1; height: 30px; background: rgba(255, 255, 255, 0.05); border-radius: 15px; overflow: hidden; }
+        .bar-fill { height: 100%; border-radius: 15px; display: flex; align-items: center; justify-content: flex-end; padding-right: 10px; font-size: 0.85em; font-weight: 700; transition: width 1s ease-out; }
+        .performer-card { display: flex; align-items: center; gap: 15px; padding: 15px; background: rgba(255, 255, 255, 0.05); border: 1px solid var(--glass-line-soft); border-radius: 16px; margin-bottom: 10px; transition: all 0.3s; }
+        .performer-card:hover { background: rgba(255, 255, 255, 0.1); transform: translateX(6px); }
+        .performer-info { flex: 1; min-width: 0; }
+        .performer-name { font-weight: 700; font-size: 1.05em; }
+        .performer-stats { font-size: 0.85em; color: var(--ink-dim); margin-top: 4px; }
+        .performer-score { font-size: 1.4em; font-weight: 800; }
+        .question-builder { background: rgba(255, 255, 255, 0.05); border: 1px solid var(--glass-line-soft); border-radius: 16px; padding: 20px; margin-bottom: 15px; }
+        .question-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .modal-actions { display: flex; gap: 15px; justify-content: flex-end; margin-top: 25px; }
+        .user-select { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; margin-bottom: 20px; }
+        .user-option { padding: 15px; background: rgba(255, 255, 255, 0.05); border-radius: 12px; cursor: pointer; transition: all 0.3s; border: 2px solid transparent; text-align: center; }
+        .user-option:hover, .user-option.selected { border-color: var(--accent-2); background: rgba(0, 212, 255, 0.08); }
+        .user-option-avatar { font-size: 1.8em; margin-bottom: 8px; color: var(--accent-2); }
+        .user-option-name { font-weight: 700; font-size: 0.95em; }
+        .user-option-rank { font-size: 0.8em; color: var(--ink-dim); margin-top: 4px; }
+        .card-pad { padding: 24px; }
+        .card-title { font-size: 1.15em; font-weight: 700; margin-bottom: 20px; }
+        .card-title i { color: var(--accent-2); margin-right: 8px; }
+    </style>
+</head>
+<body>
+    <div class="aurora"><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span></div>
+    <div class="page">
+        <nav class="topnav" style="flex-wrap: wrap;">
+            <a class="brand" href="#" onclick="showSection('dashboard'); return false;"><span class="brand-mark"><i class="fa-solid fa-bullseye"></i></span> QuizMaster Pro</a>
+            <div class="nav-links">
+                <a class="nav-link nav-item active" href="#" onclick="showSection('dashboard'); return false;"><i class="fa-solid fa-chart-column"></i> Dashboard</a>
+                <a class="nav-link nav-item" href="#" onclick="showSection('quizzes'); return false;"><i class="fa-solid fa-clipboard-list"></i> Manage Quizzes</a>
+                <a class="nav-link nav-item" href="#" onclick="showSection('users'); return false;"><i class="fa-solid fa-users"></i> Manage Users</a>
+                <a class="nav-link nav-item" href="#" onclick="showSection('assign'); return false;"><i class="fa-solid fa-thumbtack"></i> Assign Quizzes</a>
+                <a class="nav-link" href="/logout"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+            </div>
+        </nav>
+
+        <div class="wrap">
+            <div class="page-head fade-up" style="display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap;">
+                <div>
+                    <h1><i class="fa-solid fa-crown"></i> <span class="grad-text">Admin Panel</span></h1>
+                    <p>Manage quizzes, users and assignments from one place.</p>
+                </div>
+                <span class="chip"><i class="fa-solid fa-crown"></i> Administrator</span>
+            </div>
+
+            <!-- Dashboard Section -->
+            <div id="dashboardSection">
+                <div class="grid grid-4">
+                    <div class="glass stat-card glass-hover">
+                        <div class="stat-ic cyan"><i class="fa-solid fa-users"></i></div>
+                        <div>
+                            <div class="stat-num">{{ analytics.total_users }}</div>
+                            <div class="stat-lbl">Total Users</div>
+                        </div>
+                    </div>
+                    <div class="glass stat-card glass-hover">
+                        <div class="stat-ic"><i class="fa-solid fa-clipboard-list"></i></div>
+                        <div>
+                            <div class="stat-num">{{ analytics.total_quizzes }}</div>
+                            <div class="stat-lbl">Total Quizzes</div>
+                        </div>
+                    </div>
+                    <div class="glass stat-card glass-hover">
+                        <div class="stat-ic pink"><i class="fa-solid fa-pen-to-square"></i></div>
+                        <div>
+                            <div class="stat-num">{{ analytics.total_attempts }}</div>
+                            <div class="stat-lbl">Total Attempts</div>
+                        </div>
+                    </div>
+                    <div class="glass stat-card glass-hover">
+                        <div class="stat-ic amber"><i class="fa-solid fa-star"></i></div>
+                        <div>
+                            <div class="stat-num">{{ analytics.average_system_score }}%</div>
+                            <div class="stat-lbl">Avg System Score</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-2" style="margin-top: 18px;">
+                    <div class="glass card-pad fade-up">
+                        <div class="card-title"><i class="fa-solid fa-chart-column"></i> Difficulty Distribution</div>
+                        <div class="bar-chart">
+                            {% for diff, count in analytics.difficulty_distribution.items() %}
+                            <div class="bar-item">
+                                <div class="bar-label">{{ diff.title() }}</div>
+                                <div class="bar-track">
+                                    <div class="bar-fill" style="width: {{ (count / analytics.total_quizzes * 100) if analytics.total_quizzes > 0 else 0 }}%; background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);">
+                                        {{ count }}
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="glass card-pad fade-up">
+                        <div class="card-title"><i class="fa-solid fa-trophy"></i> Top Performers</div>
+                        {% for performer in analytics.top_performers %}
+                        <div class="performer-card">
+                            <span class="rank-badge">#{{ loop.index }}</span>
+                            <div class="avatar"><i class="{{ performer.avatar }}"></i></div>
+                            <div class="performer-info">
+                                <div class="performer-name">{{ performer.full_name }}</div>
+                                <div class="performer-stats">{{ performer.total_attempts }} quizzes &bull; Rank: {{ performer.rank }}</div>
+                            </div>
+                            <div class="performer-score grad-text">{{ performer.average_score }}%</div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quizzes Section -->
+            <div id="quizzesSection" style="display: none;">
+                <div class="glass section fade-up">
+                    <div class="section-header">
+                        <div class="section-title"><i class="fa-solid fa-clipboard-list"></i> All Quizzes</div>
+                        <button class="btn btn-primary" onclick="openQuizModal()"><i class="fa-solid fa-plus"></i> Create New Quiz</button>
+                    </div>
+                    <div class="tbl-wrap">
+                        <table class="tbl">
+                            <thead>
+                                <tr>
+                                    <th>Title</th>
+                                    <th>Topic</th>
+                                    <th>Difficulty</th>
+                                    <th>Questions</th>
+                                    <th>Time Limit</th>
+                                    <th>Attempts</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for quiz in quizzes %}
+                                <tr>
+                                    <td><strong>{{ quiz.title }}</strong></td>
+                                    <td>{{ quiz.topic }}</td>
+                                    <td><span class="chip chip-{{ quiz.difficulty }}">{{ quiz.difficulty.title() }}</span></td>
+                                    <td>{{ quiz.question_count }}</td>
+                                    <td>{{ quiz.time_limit }} min</td>
+                                    <td>{{ quiz.attempts_count }}</td>
+                                    <td>
+                                        <button class="btn btn-danger btn-sm" onclick="deleteQuiz('{{ quiz.id }}')"><i class="fa-solid fa-trash"></i> Delete</button>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Users Section -->
+            <div id="usersSection" style="display: none;">
+                <div class="glass section fade-up">
+                    <div class="section-header">
+                        <div class="section-title"><i class="fa-solid fa-users"></i> All Users</div>
+                    </div>
+                    <div class="tbl-wrap">
+                        <table class="tbl">
+                            <thead>
+                                <tr>
+                                    <th>User</th>
+                                    <th>Email</th>
+                                    <th>Role</th>
+                                    <th>Rank</th>
+                                    <th>Attempts</th>
+                                    <th>Total Score</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for user in users %}
+                                <tr>
+                                    <td>
+                                        <div style="display: flex; align-items: center; gap: 10px;">
+                                            <span class="avatar" style="width: 38px; height: 38px; flex: 0 0 38px; font-size: 1em;"><i class="{{ user.avatar }}"></i></span>
+                                            <div>
+                                                <div style="font-weight: 700;">{{ user.username }}</div>
+                                                <div style="font-size: 0.85em; color: var(--ink-dim);">{{ user.full_name }}</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>{{ user.email }}</td>
+                                    <td><span class="chip">{{ user.role.title() }}</span></td>
+                                    <td>{{ user.rank }}</td>
+                                    <td>{{ user.quiz_attempts | length }}</td>
+                                    <td>{{ user.total_score }}</td>
+                                    <td>
+                                        <button class="btn btn-danger btn-sm" onclick="deleteUser('{{ user.username }}')"><i class="fa-solid fa-trash"></i> Delete</button>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Assign Section -->
+            <div id="assignSection" style="display: none;">
+                <div class="glass section fade-up">
+                    <div class="section-header">
+                        <div class="section-title"><i class="fa-solid fa-thumbtack"></i> Assign Quizzes to Users</div>
+                    </div>
+                    <div class="field">
+                        <label for="assignQuizSelect"><i class="fa-solid fa-clipboard-list"></i> Select Quiz</label>
+                        <select id="assignQuizSelect" class="input">
+                            {% for quiz in quizzes %}
+                            <option value="{{ quiz.id }}">{{ quiz.title }} ({{ quiz.topic }} - {{ quiz.difficulty }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label><i class="fa-solid fa-users"></i> Select Users</label>
+                        <div class="user-select">
+                            {% for user in users %}
+                            <div class="user-option" onclick="toggleUserSelect(this, '{{ user.username }}')">
+                                <div class="user-option-avatar"><i class="{{ user.avatar }}"></i></div>
+                                <div class="user-option-name">{{ user.username }}</div>
+                                <div class="user-option-rank">{{ user.rank }}</div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" onclick="assignQuiz()"><i class="fa-solid fa-thumbtack"></i> Assign Selected Quiz</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create Quiz Modal -->
+    <div class="modal" id="quizModal">
+        <div class="modal-box glass-strong">
+            <h3><i class="fa-solid fa-wand-magic-sparkles"></i> Create New Quiz</h3>
+            <div class="field">
+                <label for="quizTitle"><i class="fa-solid fa-pen-to-square"></i> Quiz Title</label>
+                <input type="text" id="quizTitle" class="input" placeholder="Enter quiz title">
+            </div>
+            <div class="field">
+                <label for="quizTopic"><i class="fa-solid fa-book-open"></i> Topic</label>
+                <input type="text" id="quizTopic" class="input" placeholder="e.g., Python, AI, Web Development">
+            </div>
+            <div class="grid grid-2">
+                <div class="field">
+                    <label for="quizDifficulty"><i class="fa-solid fa-bolt"></i> Difficulty</label>
+                    <select id="quizDifficulty" class="input">
+                        <option value="easy">Easy</option>
+                        <option value="medium">Medium</option>
+                        <option value="hard">Hard</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="quizTimeLimit"><i class="fa-solid fa-clock"></i> Time Limit (minutes)</label>
+                    <input type="number" id="quizTimeLimit" class="input" value="20" min="5" max="120">
+                </div>
+            </div>
+            <div class="field">
+                <label for="quizDescription"><i class="fa-solid fa-pen-to-square"></i> Description</label>
+                <textarea id="quizDescription" class="input" rows="3" placeholder="Quiz description..."></textarea>
+            </div>
+
+            <div id="questionsContainer"></div>
+
+            <button class="btn btn-glass btn-block" onclick="addQuestionField()" style="margin-bottom: 15px;"><i class="fa-solid fa-plus"></i> Add Question</button>
+
+            <div class="modal-actions">
+                <button class="btn btn-glass" onclick="closeQuizModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="createQuiz()"><i class="fa-solid fa-circle-check"></i> Create Quiz</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let selectedUsers = new Set();
+        let questionCount = 0;
+
+        function showSection(section) {
+            document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+            event.target.closest('.nav-item').classList.add('active');
+
+            document.getElementById('dashboardSection').style.display = 'none';
+            document.getElementById('quizzesSection').style.display = 'none';
+            document.getElementById('usersSection').style.display = 'none';
+            document.getElementById('assignSection').style.display = 'none';
+
+            document.getElementById(section + 'Section').style.display = 'block';
+        }
+
+        function openQuizModal() {
+            document.getElementById('quizModal').classList.add('active');
+            if (questionCount === 0) addQuestionField();
+        }
+
+        function closeQuizModal() {
+            document.getElementById('quizModal').classList.remove('active');
+        }
+
+        function addQuestionField() {
+            questionCount++;
+            const container = document.getElementById('questionsContainer');
+            const questionDiv = document.createElement('div');
+            questionDiv.className = 'question-builder';
+            questionDiv.innerHTML = `
+                <div class="question-header">
+                    <strong>Question ${questionCount}</strong>
+                    <button class="btn btn-danger btn-sm" onclick="this.closest('.question-builder').remove()" style="padding: 5px 15px; font-size: 0.85em;"><i class="fa-solid fa-trash"></i> Remove</button>
+                </div>
+                <div class="field">
+                    <input type="text" class="q-text input" placeholder="Enter question text">
+                </div>
+                <div class="grid grid-2" style="margin-bottom: 15px;">
+                    <input type="text" class="q-opt1 input" placeholder="Option A">
+                    <input type="text" class="q-opt2 input" placeholder="Option B">
+                    <input type="text" class="q-opt3 input" placeholder="Option C">
+                    <input type="text" class="q-opt4 input" placeholder="Option D">
+                </div>
+                <div class="grid grid-2">
+                    <div class="field">
+                        <label>Correct Answer</label>
+                        <select class="q-correct input">
+                            <option value="0">Option A</option>
+                            <option value="1">Option B</option>
+                            <option value="2">Option C</option>
+                            <option value="3">Option D</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label>Points</label>
+                        <input type="number" class="q-points input" value="1" min="1" max="5">
+                    </div>
+                </div>
+                <div class="field">
+                    <input type="text" class="q-explanation input" placeholder="Explanation (optional)">
+                </div>
+            `;
+            container.appendChild(questionDiv);
+        }
+
+        async function createQuiz() {
+            const questions = [];
+            document.querySelectorAll('.question-builder').forEach(qb => {
+                const options = [
+                    qb.querySelector('.q-opt1').value,
+                    qb.querySelector('.q-opt2').value,
+                    qb.querySelector('.q-opt3').value,
+                    qb.querySelector('.q-opt4').value
+                ];
+                const correctIndex = parseInt(qb.querySelector('.q-correct').value);
+
+                questions.push({
+                    question_text: qb.querySelector('.q-text').value,
+                    options: options,
+                    correct_answer: options[correctIndex],
+                    explanation: qb.querySelector('.q-explanation').value,
+                    points: parseInt(qb.querySelector('.q-points').value)
+                });
+            });
+
+            const data = {
+                title: document.getElementById('quizTitle').value,
+                topic: document.getElementById('quizTopic').value,
+                difficulty: document.getElementById('quizDifficulty').value,
+                time_limit: parseInt(document.getElementById('quizTimeLimit').value),
+                description: document.getElementById('quizDescription').value,
+                questions: questions
+            };
+
+            const response = await fetch('/api/admin/quizzes', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+
+            if (response.ok) {
+                alert('Quiz created successfully!');
+                location.reload();
+            }
+        }
+
+        async function deleteQuiz(quizId) {
+            if (!confirm('Delete this quiz?')) return;
+            await fetch(`/api/admin/quizzes/${quizId}`, { method: 'DELETE' });
+            location.reload();
+        }
+
+        async function deleteUser(username) {
+            if (!confirm(`Delete user ${username}?`)) return;
+            await fetch(`/api/admin/delete-user/${username}`, { method: 'DELETE' });
+            location.reload();
+        }
+
+        function toggleUserSelect(element, username) {
+            element.classList.toggle('selected');
+            if (selectedUsers.has(username)) {
+                selectedUsers.delete(username);
+            } else {
+                selectedUsers.add(username);
+            }
+        }
+
+        async function assignQuiz() {
+            const quizId = document.getElementById('assignQuizSelect').value;
+
+            if (selectedUsers.size === 0) {
+                alert('Please select at least one user');
+                return;
+            }
+
+            for (const username of selectedUsers) {
+                await fetch('/api/admin/assign-quiz', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ quiz_id: quizId, username })
+                });
+            }
+
+            alert('Quiz assigned successfully!');
+            selectedUsers.clear();
+            document.querySelectorAll('.user-option').forEach(el => el.classList.remove('selected'));
+        }
+
+        document.getElementById('quizModal').addEventListener('click', function(e) {
+            if (e.target === this) closeQuizModal();
+        });
+    </script>
+</body>
+</html>

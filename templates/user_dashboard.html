@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Dashboard - QuizMaster Pro</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='vendor/fontawesome/css/all.min.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/glass.css') }}">
+    <style>
+        .assigned-badge {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 6px 12px; border-radius: 999px; font-size: 0.82em; font-weight: 700;
+            color: #fcd34d; border: 1px solid rgba(252, 211, 77, 0.4); background: rgba(252, 211, 77, 0.1);
+        }
+        .quiz-card.assigned { border-color: rgba(252, 211, 77, 0.45); }
+        .filter-btn {
+            padding: 9px 18px; border-radius: 999px; cursor: pointer; font-weight: 700; font-size: 0.9em;
+            font-family: var(--font); color: var(--ink-dim);
+            background: rgba(255, 255, 255, 0.07); border: 1px solid var(--glass-line-soft);
+            transition: all 0.25s;
+        }
+        .filter-btn:hover, .filter-btn.active { background: var(--grad); color: #fff; border-color: transparent; box-shadow: 0 8px 22px rgba(124, 92, 255, 0.45); }
+        .section-head { display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 20px; }
+        .section-head h2 { font-size: 1.4em; font-weight: 700; }
+        .section-head h2 i { color: var(--accent-2); margin-right: 8px; }
+        .filter-buttons { display: flex; gap: 10px; flex-wrap: wrap; }
+        .section-box { padding: 26px; margin-bottom: 26px; }
+        .user-card { display: flex; align-items: center; gap: 16px; padding: 20px 24px; margin-bottom: 26px; }
+        .user-card .avatar { width: 60px; height: 60px; flex-basis: 60px; font-size: 1.5em; }
+        .user-name { font-weight: 800; font-size: 1.15em; }
+        .user-rank { margin-top: 5px; }
+        .result-item {
+            display: flex; align-items: center; gap: 15px; padding: 18px; border-radius: 14px;
+            margin-bottom: 12px; background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-line-soft); transition: all 0.25s;
+        }
+        .result-item:hover { background: rgba(255, 255, 255, 0.09); transform: translateX(6px); }
+        .result-icon { font-size: 1.6em; color: var(--accent-2); flex: 0 0 32px; text-align: center; }
+        .result-info { flex: 1; }
+        .result-title { font-weight: 700; margin-bottom: 4px; }
+        .result-meta { font-size: 0.85em; color: var(--ink-dim); }
+        .result-score { font-size: 1.5em; font-weight: 800; }
+        .result-grade { font-size: 1.1em; font-weight: 800; color: var(--accent-2); }
+        .quiz-card .btn { margin-top: 4px; }
+    </style>
+</head>
+<body>
+    <div class="aurora"><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span></div>
+
+    <nav class="topnav">
+        <a class="brand" href="/dashboard"><span class="brand-mark"><i class="fa-solid fa-bullseye"></i></span> QuizMaster Pro</a>
+        <div class="nav-links">
+            <a class="nav-link active" href="#" onclick="showSection('quizzes'); return false;"><i class="fa-solid fa-clipboard-list"></i> Available Quizzes</a>
+            <a class="nav-link" href="#" onclick="showSection('results'); return false;"><i class="fa-solid fa-chart-column"></i> My Results</a>
+            <a class="nav-link" href="/leaderboard"><i class="fa-solid fa-trophy"></i> Leaderboard</a>
+            <a class="nav-link" href="/logout"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+        </div>
+    </nav>
+
+    <div class="wrap">
+        <div class="page-head">
+            <h1>Welcome back, <span class="grad-text">{{ user.username }}</span>!</h1>
+            <p>Pick a quiz below and put your knowledge to the test.</p>
+        </div>
+
+        <div class="glass user-card fade-up">
+            <div class="avatar {% if stats.rank == 'Gold' %}gold{% elif stats.rank == 'Silver' %}silver{% elif stats.rank == 'Bronze' %}bronze{% endif %}"><i class="{{ stats.avatar }}"></i></div>
+            <div>
+                <div class="user-name">{{ user.username }}</div>
+                <div class="user-rank"><span class="rank-badge"><i class="fa-solid fa-crown"></i> {{ stats.rank }}</span></div>
+            </div>
+            <a class="btn btn-danger btn-sm" style="margin-left: auto;" href="/logout"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+        </div>
+
+        <!-- Stats -->
+        <div class="grid grid-4" style="margin-bottom: 26px;">
+            <div class="glass glass-hover stat-card">
+                <div class="stat-ic"><i class="fa-solid fa-pen-to-square"></i></div>
+                <div>
+                    <div class="stat-num" id="totalAttempts">{{ stats.total_attempts }}</div>
+                    <div class="stat-lbl">Quizzes Taken</div>
+                </div>
+            </div>
+            <div class="glass glass-hover stat-card">
+                <div class="stat-ic cyan"><i class="fa-solid fa-star"></i></div>
+                <div>
+                    <div class="stat-num" id="avgScore">{{ stats.average_score }}%</div>
+                    <div class="stat-lbl">Average Score</div>
+                </div>
+            </div>
+            <div class="glass glass-hover stat-card">
+                <div class="stat-ic pink"><i class="fa-solid fa-trophy"></i></div>
+                <div>
+                    <div class="stat-num" id="highestScore">{{ stats.highest_score }}%</div>
+                    <div class="stat-lbl">Highest Score</div>
+                </div>
+            </div>
+            <div class="glass glass-hover stat-card">
+                <div class="stat-ic amber"><i class="fa-solid fa-gem"></i></div>
+                <div>
+                    <div class="stat-num" id="totalScore">{{ stats.total_score }}</div>
+                    <div class="stat-lbl">Total Points</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Assigned Quizzes -->
+        {% if assigned_quizzes %}
+        <div class="glass section-box fade-up">
+            <div class="section-head">
+                <h2><i class="fa-solid fa-thumbtack"></i> Assigned Quizzes</h2>
+            </div>
+            <div class="grid grid-3">
+                {% for quiz in assigned_quizzes %}
+                <div class="glass glass-hover quiz-card assigned" onclick="startQuiz('{{ quiz.id }}')">
+                    <span class="assigned-badge"><i class="fa-solid fa-thumbtack"></i> Assigned</span>
+                    <span class="chip chip-topic"><i class="fa-solid fa-hashtag"></i> {{ quiz.topic }}</span>
+                    <h3>{{ quiz.title }}</h3>
+                    <p>{{ quiz.description }}</p>
+                    <div class="quiz-meta">
+                        <span class="chip"><i class="fa-solid fa-circle-question"></i> {{ quiz.question_count }} Questions</span>
+                        <span class="chip"><i class="fa-solid fa-bolt"></i> {{ quiz.time_limit }} min</span>
+                        <span class="chip chip-{{ quiz.difficulty }}">{{ quiz.difficulty.upper() }}</span>
+                    </div>
+                    <button class="btn btn-primary btn-block"><i class="fa-solid fa-rocket"></i> Start Quiz</button>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Available Quizzes -->
+        <div class="glass section-box fade-up" id="quizzesSection">
+            <div class="section-head">
+                <h2><i class="fa-solid fa-bullseye"></i> Available Quizzes</h2>
+                <div class="filter-buttons">
+                    <button class="filter-btn active" onclick="filterQuizzes('all')">All</button>
+                    <button class="filter-btn" onclick="filterQuizzes('easy')">Easy</button>
+                    <button class="filter-btn" onclick="filterQuizzes('medium')">Medium</button>
+                    <button class="filter-btn" onclick="filterQuizzes('hard')">Hard</button>
+                </div>
+            </div>
+            <div class="grid grid-3" id="quizGrid">
+                {% for quiz in general_quizzes %}
+                <div class="glass glass-hover quiz-card" data-difficulty="{{ quiz.difficulty }}" onclick="startQuiz('{{ quiz.id }}')">
+                    <span class="chip chip-topic"><i class="fa-solid fa-hashtag"></i> {{ quiz.topic }}</span>
+                    <h3>{{ quiz.title }}</h3>
+                    <p>{{ quiz.description }}</p>
+                    <div class="quiz-meta">
+                        <span class="chip"><i class="fa-solid fa-circle-question"></i> {{ quiz.question_count }} Questions</span>
+                        <span class="chip"><i class="fa-solid fa-bolt"></i> {{ quiz.time_limit }} min</span>
+                        <span class="chip chip-{{ quiz.difficulty }}">{{ quiz.difficulty.upper() }}</span>
+                    </div>
+                    <button class="btn btn-primary btn-block"><i class="fa-solid fa-rocket"></i> Start Quiz</button>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Recent Results -->
+        <div class="glass section-box fade-up" id="resultsSection" style="display: none;">
+            <div class="section-head">
+                <h2><i class="fa-solid fa-chart-column"></i> Recent Results</h2>
+            </div>
+            <div id="resultsList">
+                {% if user.quiz_attempts %}
+                    {% for attempt in user.quiz_attempts[-5:]|reverse %}
+                    <div class="result-item">
+                        <div class="result-icon"><i class="fa-solid fa-medal"></i></div>
+                        <div class="result-info">
+                            <div class="result-title">{{ attempt.quiz_title }}</div>
+                            <div class="result-meta">
+                                {{ attempt.correct_answers }}/{{ attempt.total_questions }} correct •
+                                {{ attempt.time_formatted }} •
+                                {{ attempt.completed_at[:10] }}
+                            </div>
+                        </div>
+                        <div class="result-score">{{ attempt.percentage }}%</div>
+                        <div class="result-grade">{{ attempt.grade }}</div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="empty-state">
+                        <i class="fa-solid fa-pen-to-square"></i>
+                        <p>No quizzes taken yet. Start your first quiz!</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function startQuiz(quizId) {
+            event.stopPropagation();
+            window.location.href = '/quiz/' + quizId;
+        }
+
+        function filterQuizzes(difficulty) {
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            const cards = document.querySelectorAll('.quiz-card');
+            cards.forEach(card => {
+                if (difficulty === 'all' || card.dataset.difficulty === difficulty) {
+                    card.style.display = 'block';
+                    card.style.animation = 'fadeUp 0.5s';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        function showSection(section) {
+            document.querySelectorAll('.nav-link').forEach(item => {
+                item.classList.remove('active');
+            });
+            event.target.closest('.nav-link').classList.add('active');
+
+            if (section === 'quizzes') {
+                document.getElementById('quizzesSection').style.display = 'block';
+                document.getElementById('resultsSection').style.display = 'none';
+            } else {
+                document.getElementById('quizzesSection').style.display = 'none';
+                document.getElementById('resultsSection').style.display = 'block';
+            }
+        }
+
+        // Animate stats on load
+        window.addEventListener('load', () => {
+            document.querySelectorAll('.stat-num').forEach(stat => {
+                stat.style.opacity = '0';
+                setTimeout(() => {
+                    stat.style.transition = 'opacity 0.5s';
+                    stat.style.opacity = '1';
+                }, 300);
+            });
+        });
+    </script>
+</body>
+</html>

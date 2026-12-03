@@ -1,0 +1,984 @@
+{
+    "quizzes": [
+        {
+            "id": "edd59ef5",
+            "title": "Python Programming Mastery",
+            "topic": "Python",
+            "difficulty": "medium",
+            "questions": [
+                {
+                    "id": "63a2231d",
+                    "question_text": "What is the output of print(2 ** 3)?",
+                    "options": [
+                        "6",
+                        "8",
+                        "9",
+                        "4"
+                    ],
+                    "correct_answer": "8",
+                    "explanation": "** is exponentiation operator",
+                    "difficulty": "medium",
+                    "topic": "Python",
+                    "points": 1,
+                    "times_attempted": 0,
+                    "times_correct": 0,
+                    "success_rate": 0
+                },
+                {
+                    "id": "b3f29d7a",
+                    "question_text": "Which of these is NOT a Python data type?",
+                    "options": [
+                        "List",
+                        "Dictionary",
+                        "Array",
+                        "Tuple"
+                    ],
+                    "correct_answer": "Array",
+                    "explanation": "Python has list, not array natively",
+                    "difficulty": "medium",
+                    "topic": "Python",
+                    "points": 1,
+                    "times_attempted": 0,
+                    "times_correct": 0,
+                    "success_rate": 0
+                },
+                {
+                    "id": "f2ef57b9",
+                    "question_text": "What does len() function do?",
+                    "options": [
+                        "Returns length",
+                        "Returns length",
+                        "Converts to string",
+                        "None of these"
+                    ],
+                    "correct_answer": "Returns length",
+                    "explanation": "len() returns number of items",
+                    "difficulty": "medium",
+                    "topic": "Python",
+                    "points": 1,
+                    "times_attempted": 0,
+                    "times_correct": 0,
+                    "success_rate": 0
+                },
+                {
+                    "id": "1c031ee0",
+                    "question_text": "What is the correct file extension for Python?",
+                    "options": [
+                        ".py",
+                        ".python",
+                        ".pt",
+                        ".p"
+                    ],
+                    "correct_answer": ".py",
+                    "explanation": ".py is standard extension",
+                    "difficulty": "medium",
+                    "topic": "Python",
+                    "points": 1,
+                    "times_attempted": 0,
+                    "times_correct": 0,
+                    "success_rate": 0
+                },
+                {
+                    "id": "7045a5f3",
+                    "question_text": "Which keyword is used for function in Python?",
+                    "options": [
+                        "func",
+                        "def",
+                        "function",
+                        "define"
+                    ],
+                    "correct_answer": "def",
+                    "explanation": "def keyword defines functions",
+                    "difficulty": "medium",
+                    "topic": "Python",
+                    "points": 1,
+                    "times_attempted": 0,
+                    "times_correct": 0,
+                    "success_rate": 0
+                },
+                {
+                    "id": "9f7acb17",
+                    "question_text": "What is a lambda function?",
+                    "options": [
+                        "Anonymous function",
+                        "Named function",
+                        "Loop function",
+                        "Module function"
+                    ],
+                    "correct_answer": "Anonymous function",
+                    "explanation": "Lambda creates anonymous functions",
+                    "difficulty": "medium",
+                    "topic": "Python",
+                    "points": 2,
+                    "times_attempted": 0,
+                    "times_correct": 0,
+                    "success_rate": 0
+                },
+                {
+                    "id": "1c78e509",
+                    "question_text": "Which method removes last item from list?",
+                    "options": [
+                        "remove()",
+                        "pop()",
+                        "delete()",
+                        "last()"
+                    ],
+                    "correct_answer": "pop()",
+                    "explanation": "pop() removes and returns last item",
+                    "difficulty": "medium",
+                    "topic": "Python",
+                    "points": 1,
+                    "times_attempted": 0,
+                    "times_correct": 0,
+                    "success_rate": 0
+                },
+                {
+                    "id": "ea69e6de",
+                    "question_text": "What does __init__ represent?",
+                    "options": [
+                        "Constructor",
+                        "Destructor",
+                        "Initializer",
+                        "Module"
+                    ],
+                    "correct_answer": "Constructor",
+                    "explanation": "__init__ is constructor method",
+                    "difficulty": "medium",
+                    "topic": "Python",
+                    "points": 2,
+                    "times_attempted": 0,
+                    "times_correct": 0,
+                    "success_rate": 0
+                },
+                {
+                    "id": "dd0213aa",
+                    "question_text": "Which module is used for regular expressions?",
+                    "options": [
+                        "regex",
+                        "re",
+                        "regexp",
+                        "expression"
+                    ],
+                    "correct_answer": "re",
+                    "explanation": "re module handles regex",
+                    "difficulty": "medium",
+                    "topic": "Python",
+                    "points": 1,
+                    "times_attempted": 0,
+                    "times_correct": 0,
+                    "success_rate": 0
+                },
+                {
+                    "id": "47328d9d",
+                    "question_text": "What is the output of [1, 2, 3] + [4, 5]?",
+                    "options": [
+                        "[1,2,3,4,5]",
+                        "Error",
+                        "[5,7]",
+                        "[1,2,3]"
+                    ],
+                    "correct_answer": "[1,2,3,4,5]",
+                    "explanation": "Lists concatenate with +",
+                    "difficulty": "medium",
+                    "topic": "Python",
+                    "points": 1,
+                    "times_attempted": 0,
+                    "times_correct": 0,
+                    "success_rate": 0
+                }
+            ],
+            "created_by": "system",
+            "time_limit": 20,
+            "description": "Test your Python programming knowledge with 10 challenging questions!",
+            "created_at": "2026-12-03T14:46:59.357204",
+            "is_active": true,
+            "total_points": 12,
+            "question_count": 10,
+            "attempts_count": 0
+        },
+        {
+            "id": "8b57a9dc",
+            "title": "Web Development Essentials",
+            "topic": "Web Development",
+            "difficulty": "easy",
+            "questions": [
+                {
+                    "id": "b2c9c448",
+                    "question_text": "What does HTML stand for?",
+                    "options": [
+                        "Hyper Text Markup Language",
+                        "High Tech Modern Language",
+                        "Hyper Transfer Markup Language",
+                        "None"
+                    ],
+                    "correct_answer": "Hyper Text Markup Language",
+                    "explanation": "HTML = HyperText Markup Language",
+                    "difficulty": "easy",
+                    "topic": "Web Development",
+                    "points": 1,
+                    "times_attempted": 0,
+                    "times_correct": 0,
+                    "success_rate": 0
+                },
+                {
+                    "id": "75391a0a",
+                    "question_text": "Which CSS property changes text color?",
+                    "options": [
+                        "text-color",
+                        "font-color",
+                        "color",
+                        "foreground"
+                    ],
+                    "correct_answer": "color",
+                    "explanation": "color property sets text color",
+                    "difficulty": "easy",
+                    "topic": "Web Development",
+                    "points": 1,
+                    "times_attempted": 0,
+                    "times_correct": 0,
+                    "success_rate": 0
+                },
+                {
+                    "id": "ce114973",
+                    "question_text": "What is the correct HTTP method to retrieve data?",
+                    "options": [
+                        "POST",
+                        "GET",
+                        "PUT",
+                        "DELETE"
+                    ],
+                    "correct_answer": "GET",
+                    "explanation": "GET retrieves data from server",
+                    "difficulty": "easy",
+                    "topic": "Web Development",
+                    "points": 1,
+                    "times_attempted": 0,
+                    "times_correct": 0,
+                    "success_rate": 0
+                },
+                {
+                    "id": "6bed820d",
+                    "question_text": "Which JavaScript method converts JSON to object?",
+                    "options": [
+                        "JSON.parse()",
+                        "JSON.stringify()",
+                        "JSON.toObject()",
+                        "JSON.convert()"
+                    ],
+                    "correct_answer": "JSON.parse()",
+                    "explanation": "JSON.parse() parses JSON string",
+                    "difficulty": "easy",
+                    "topic": "Web Development",
+                    "points": 1,
+                    "times_attempted": 0,
+                    "times_correct": 0,
+                    "success_rate": 0
+                },
+                {
+                    "id": "fd2055e3",
+                    "question_text": "What is the default port for HTTP?",
+                    "options": [
+                        "80",
+                        "443",
+                        "8080",
+                        "3000"
+                    ],
+                    "correct_answer": "80",
+                    "explanation": "HTTP uses port 80 by default",
+                    "difficulty": "easy",
+                    "topic": "Web Development",
+                    "points": 1,
+                    "times_attempted": 0,
+                    "times_correct": 0,
+                    "success_rate": 0
+                },
+                {
+                    "id": "313507dc",
+                    "question_text": "Which tag is used for JavaScript in HTML?",
+                    "options": [
+                        "<js>",
+                        "<script>",
+                        "<javascript>",
+                        "<code>"
+                    ],
+                    "correct_answer": "<script>",
+                    "explanation": "<script> tag embeds JavaScript",
+                    "difficulty": "easy",
+                    "topic": "Web Development",
+                    "points": 1,
+                    "times_attempted": 0,
+                    "times_correct": 0,
+                    "success_rate": 0
+                },
+                {
+                    "id": "79d15445",
+                    "question_text": "What does API stand for?",
+                    "options": [
+                        "Application Programming Interface",
+                        "Advanced Programming Interface",
+                        "Application Process Interface",
+                        "None"
+                    ],
+                    "correct_answer": "Application Programming Interface",
+                    "explanation": "API = Application Programming Interface",
+                    "difficulty": "easy",
+                    "topic": "Web Development",
+                    "points": 1,
+                    "times_attempted": 0,
+                    "times_correct": 0,
+                    "success_rate": 0
+                },
+                {
+                    "id": "14d1abc1",
+                    "question_text": "Which CSS framework is developed by Twitter?",
+                    "options": [
+                        "Foundation",
+                        "Materialize",
+                        "Bootstrap",
+                        "Bulma"
+                    ],
+                    "correct_answer": "Bootstrap",
+                    "explanation": "Bootstrap was created by Twitter",
+                    "difficulty": "easy",
+                    "topic": "Web Development",
+                    "points": 1,
+                    "times_attempted": 0,
+                    "times_correct": 0,
+                    "success_rate": 0
+                },
+                {
+                    "id": "0cd16691",
+                    "question_text": "What is the purpose of <meta> tag?",
+                    "options": [
+                        "Metadata",
+                        "Main content",
+                        "Media",
+                        "Method"
+                    ],
+                    "correct_answer": "Metadata",
+                    "explanation": "<meta> provides metadata",
+                    "difficulty": "easy",
+                    "topic": "Web Development",
+                    "points": 1,
+                    "times_attempted": 0,
+                    "times_correct": 0,
+                    "success_rate": 0
+                },
+                {
+                    "id": "3010d996",
+                    "question_text": "Which HTTP status code means 'Not Found'?",
+                    "options": [
+                        "200",
+                        "404",
+                        "500",
+                        "403"
+                    ],
+                    "correct_answer": "404",
+                    "explanation": "404 = Resource not found",
+                    "difficulty": "easy",
+                    "topic": "Web Development",
+                    "points": 1,
+                    "times_attempted": 0,
+                    "times_correct": 0,
+                    "success_rate": 0
+                }
+            ],
+            "created_by": "system",
+            "time_limit": 15,
+            "description": "HTML, CSS, JavaScript and more!",
+            "created_at": "2026-12-03T14:46:59.357850",
+            "is_active": true,
+            "total_points": 10,
+            "question_count": 10,
+            "attempts_count": 0
+        },
+        {
+            "id": "cd660cfb",
+            "title": "AI & Machine Learning Fundamentals",
+            "topic": "Artificial Intelligence",
+            "difficulty": "hard",
+            "questions": [
+                {
+                    "id": "6fc8b751",
+                    "question_text": "What is the full form of AI?",
+                    "options": [
+                        "Artificial Intelligence",
+                        "Advanced Intelligence",
+                        "Automated Intelligence",
+                        "None"
+                    ],
+                    "correct_answer": "Artificial Intelligence",
+                    "explanation": "AI = Artificial Intelligence",
+                    "difficulty": "hard",
+                    "topic": "Artificial Intelligence",
+                    "points": 1,
+                    "times_attempted": 0,
+                    "times_correct": 0,
+                    "success_rate": 0
+                },
+                {
+                    "id": "0c201133",
+                    "question_text": "Which algorithm is used for classification?",
+                    "options": [
+                        "Linear Regression",
+                        "Decision Tree",
+                        "K-Means",
+                        "PCA"
+                    ],
+                    "correct_answer": "Decision Tree",
+                    "explanation": "Decision Tree is classification algorithm",
+                    "difficulty": "hard",
+                    "topic": "Artificial Intelligence",
+                    "points": 1,
+                    "times_attempted": 0,
+                    "times_correct": 0,
+                    "success_rate": 0
+                },
+                {
+                    "id": "631beb69",
+                    "question_text": "What is Machine Learning?",
+                    "options": [
+                        "Programming",
+                        "Learning from data",
+                        "Hardware",
+                        "Network"
+                    ],
+                    "correct_answer": "Learning from data",
+                    "explanation": "ML learns patterns from data",
+                    "difficulty": "hard",
+                    "topic": "Artificial Intelligence",
+                    "points": 1,
+                    "times_attempted": 0,
+                    "times_correct": 0,
+                    "success_rate": 0
+                },
+                {
+                    "id": "df5fb3c1",
+                    "question_text": "Which library is used for deep learning?",
+                    "options": [
+                        "NumPy",
+                        "TensorFlow",
+                        "Pandas",
+                        "Matplotlib"
+                    ],
+                    "correct_answer": "TensorFlow",
+                    "explanation": "TensorFlow is deep learning framework",
+                    "difficulty": "hard",
+                    "topic": "Artificial Intelligence",
+                    "points": 1,
+                    "times_attempted": 0,
+                    "times_correct": 0,
+                    "success_rate": 0
+                },
+                {
+                    "id": "4a49a4a9",
+                    "question_text": "What is a Neural Network inspired by?",
+                    "options": [
+                        "Computer circuits",
+                        "Human brain",
+                        "Internet",
+                        "Math equations"
+                    ],
+                    "correct_answer": "Human brain",
+                    "explanation": "Neural networks mimic brain neurons",
+                    "difficulty": "hard",
+                    "topic": "Artificial Intelligence",
+                    "points": 1,
+                    "times_attempted": 0,
+                    "times_correct": 0,
+                    "success_rate": 0
+                },
+                {
+                    "id": "d39d91c5",
+                    "question_text": "What is supervised learning?",
+                    "options": [
+                        "Learning with labels",
+                        "Learning without labels",
+                        "Learning with rewards",
+                        "None"
+                    ],
+                    "correct_answer": "Learning with labels",
+                    "explanation": "Supervised uses labeled data",
+                    "difficulty": "hard",
+                    "topic": "Artificial Intelligence",
+                    "points": 2,
+                    "times_attempted": 0,
+                    "times_correct": 0,
+                    "success_rate": 0
+                },
+                {
+                    "id": "90d55d42",
+                    "question_text": "Which is NOT a type of neural network?",
+                    "options": [
+                        "CNN",
+                        "RNN",
+                        "KNN",
+                        "GAN"
+                    ],
+                    "correct_answer": "KNN",
+                    "explanation": "KNN is algorithm, not neural network",
+                    "difficulty": "hard",
+                    "topic": "Artificial Intelligence",
+                    "points": 2,
+                    "times_attempted": 0,
+                    "times_correct": 0,
+                    "success_rate": 0
+                },
+                {
+                    "id": "fc4713fb",
+                    "question_text": "What is the activation function in output layer for binary classification?",
+                    "options": [
+                        "ReLU",
+                        "Sigmoid",
+                        "Tanh",
+                        "Linear"
+                    ],
+                    "correct_answer": "Sigmoid",
+                    "explanation": "Sigmoid outputs 0-1 probability",
+                    "difficulty": "hard",
+                    "topic": "Artificial Intelligence",
+                    "points": 2,
+                    "times_attempted": 0,
+                    "times_correct": 0,
+                    "success_rate": 0
+                },
+                {
+                    "id": "ab68613f",
+                    "question_text": "What is overfitting?",
+                    "options": [
+                        "Model too simple",
+                        "Model too complex",
+                        "Model perfect",
+                        "None"
+                    ],
+                    "correct_answer": "Model too complex",
+                    "explanation": "Overfitting = learns noise in training",
+                    "difficulty": "hard",
+                    "topic": "Artificial Intelligence",
+                    "points": 2,
+                    "times_attempted": 0,
+                    "times_correct": 0,
+                    "success_rate": 0
+                },
+                {
+                    "id": "7be68418",
+                    "question_text": "Which metric is used for regression problems?",
+                    "options": [
+                        "Accuracy",
+                        "MSE",
+                        "Precision",
+                        "F1-Score"
+                    ],
+                    "correct_answer": "MSE",
+                    "explanation": "MSE = Mean Squared Error for regression",
+                    "difficulty": "hard",
+                    "topic": "Artificial Intelligence",
+                    "points": 1,
+                    "times_attempted": 0,
+                    "times_correct": 0,
+                    "success_rate": 0
+                }
+            ],
+            "created_by": "system",
+            "time_limit": 25,
+            "description": "Deep dive into AI, ML, and Neural Networks",
+            "created_at": "2026-12-03T14:46:59.363133",
+            "is_active": true,
+            "total_points": 14,
+            "question_count": 10,
+            "attempts_count": 0
+        },
+        {
+            "id": "176a76d2",
+            "title": "Database Systems Expert",
+            "topic": "Database",
+            "difficulty": "medium",
+            "questions": [
+                {
+                    "id": "eb512e5c",
+                    "question_text": "What does SQL stand for?",
+                    "options": [
+                        "Structured Query Language",
+                        "Simple Query Language",
+                        "Standard Query Language",
+                        "None"
+                    ],
+                    "correct_answer": "Structured Query Language",
+                    "explanation": "SQL = Structured Query Language",
+                    "difficulty": "medium",
+                    "topic": "Database",
+                    "points": 1,
+                    "times_attempted": 0,
+                    "times_correct": 0,
+                    "success_rate": 0
+                },
+                {
+                    "id": "67c5215d",
+                    "question_text": "Which SQL command retrieves data?",
+                    "options": [
+                        "GET",
+                        "SELECT",
+                        "FETCH",
+                        "RETRIEVE"
+                    ],
+                    "correct_answer": "SELECT",
+                    "explanation": "SELECT retrieves data from tables",
+                    "difficulty": "medium",
+                    "topic": "Database",
+                    "points": 1,
+                    "times_attempted": 0,
+                    "times_correct": 0,
+                    "success_rate": 0
+                },
+                {
+                    "id": "c7a73528",
+                    "question_text": "What is a primary key?",
+                    "options": [
+                        "Foreign key",
+                        "Unique identifier",
+                        "Index",
+                        "Constraint"
+                    ],
+                    "correct_answer": "Unique identifier",
+                    "explanation": "Primary key uniquely identifies rows",
+                    "difficulty": "medium",
+                    "topic": "Database",
+                    "points": 1,
+                    "times_attempted": 0,
+                    "times_correct": 0,
+                    "success_rate": 0
+                },
+                {
+                    "id": "e20d4621",
+                    "question_text": "Which database is NoSQL?",
+                    "options": [
+                        "MySQL",
+                        "PostgreSQL",
+                        "MongoDB",
+                        "Oracle"
+                    ],
+                    "correct_answer": "MongoDB",
+                    "explanation": "MongoDB is document-based NoSQL",
+                    "difficulty": "medium",
+                    "topic": "Database",
+                    "points": 1,
+                    "times_attempted": 0,
+                    "times_correct": 0,
+                    "success_rate": 0
+                },
+                {
+                    "id": "1e18adc7",
+                    "question_text": "What is normalization?",
+                    "options": [
+                        "Data redundancy",
+                        "Data organization",
+                        "Data deletion",
+                        "None"
+                    ],
+                    "correct_answer": "Data organization",
+                    "explanation": "Normalization organizes to reduce redundancy",
+                    "difficulty": "medium",
+                    "topic": "Database",
+                    "points": 2,
+                    "times_attempted": 0,
+                    "times_correct": 0,
+                    "success_rate": 0
+                },
+                {
+                    "id": "894aa1b9",
+                    "question_text": "Which join returns all records from left table?",
+                    "options": [
+                        "INNER JOIN",
+                        "RIGHT JOIN",
+                        "LEFT JOIN",
+                        "FULL JOIN"
+                    ],
+                    "correct_answer": "LEFT JOIN",
+                    "explanation": "LEFT JOIN returns all left records",
+                    "difficulty": "medium",
+                    "topic": "Database",
+                    "points": 2,
+                    "times_attempted": 0,
+                    "times_correct": 0,
+                    "success_rate": 0
+                },
+                {
+                    "id": "3fb0bbbc",
+                    "question_text": "What is ACID in databases?",
+                    "options": [
+                        "Atomicity, Consistency, Isolation, Durability",
+                        "Acid property",
+                        "None",
+                        "Query type"
+                    ],
+                    "correct_answer": "Atomicity, Consistency, Isolation, Durability",
+                    "explanation": "ACID ensures transaction reliability",
+                    "difficulty": "medium",
+                    "topic": "Database",
+                    "points": 2,
+                    "times_attempted": 0,
+                    "times_correct": 0,
+                    "success_rate": 0
+                },
+                {
+                    "id": "954fbf82",
+                    "question_text": "Which command removes all records from table?",
+                    "options": [
+                        "DELETE",
+                        "DROP",
+                        "TRUNCATE",
+                        "REMOVE"
+                    ],
+                    "correct_answer": "TRUNCATE",
+                    "explanation": "TRUNCATE removes all rows quickly",
+                    "difficulty": "medium",
+                    "topic": "Database",
+                    "points": 1,
+                    "times_attempted": 0,
+                    "times_correct": 0,
+                    "success_rate": 0
+                },
+                {
+                    "id": "3505684c",
+                    "question_text": "What is an index in database?",
+                    "options": [
+                        "Data storage",
+                        "Speed up search",
+                        "Data type",
+                        "Constraint"
+                    ],
+                    "correct_answer": "Speed up search",
+                    "explanation": "Indexes speed up data retrieval",
+                    "difficulty": "medium",
+                    "topic": "Database",
+                    "points": 1,
+                    "times_attempted": 0,
+                    "times_correct": 0,
+                    "success_rate": 0
+                },
+                {
+                    "id": "35401618",
+                    "question_text": "Which SQL function counts rows?",
+                    "options": [
+                        "SUM()",
+                        "COUNT()",
+                        "TOTAL()",
+                        "NUMBER()"
+                    ],
+                    "correct_answer": "COUNT()",
+                    "explanation": "COUNT() returns number of rows",
+                    "difficulty": "medium",
+                    "topic": "Database",
+                    "points": 1,
+                    "times_attempted": 0,
+                    "times_correct": 0,
+                    "success_rate": 0
+                }
+            ],
+            "created_by": "system",
+            "time_limit": 20,
+            "description": "SQL, NoSQL, and database design principles",
+            "created_at": "2026-12-03T14:46:59.368508",
+            "is_active": true,
+            "total_points": 13,
+            "question_count": 10,
+            "attempts_count": 0
+        },
+        {
+            "id": "7eff8ae9",
+            "title": "Operating Systems Deep Dive",
+            "topic": "Operating Systems",
+            "difficulty": "hard",
+            "questions": [
+                {
+                    "id": "00b4ebb8",
+                    "question_text": "What is the main function of OS?",
+                    "options": [
+                        "Run games",
+                        "Manage resources",
+                        "Edit documents",
+                        "Browse web"
+                    ],
+                    "correct_answer": "Manage resources",
+                    "explanation": "OS manages hardware/software resources",
+                    "difficulty": "hard",
+                    "topic": "Operating Systems",
+                    "points": 1,
+                    "times_attempted": 0,
+                    "times_correct": 0,
+                    "success_rate": 0
+                },
+                {
+                    "id": "b7d55004",
+                    "question_text": "Which is NOT an operating system?",
+                    "options": [
+                        "Windows",
+                        "Linux",
+                        "Python",
+                        "macOS"
+                    ],
+                    "correct_answer": "Python",
+                    "explanation": "Python is programming language",
+                    "difficulty": "hard",
+                    "topic": "Operating Systems",
+                    "points": 1,
+                    "times_attempted": 0,
+                    "times_correct": 0,
+                    "success_rate": 0
+                },
+                {
+                    "id": "0bea5b9e",
+                    "question_text": "What is a process?",
+                    "options": [
+                        "Program in execution",
+                        "File",
+                        "Folder",
+                        "Hardware"
+                    ],
+                    "correct_answer": "Program in execution",
+                    "explanation": "Process = running program",
+                    "difficulty": "hard",
+                    "topic": "Operating Systems",
+                    "points": 1,
+                    "times_attempted": 0,
+                    "times_correct": 0,
+                    "success_rate": 0
+                },
+                {
+                    "id": "4d314f19",
+                    "question_text": "What is virtual memory?",
+                    "options": [
+                        "RAM",
+                        "Hard disk space used as RAM",
+                        "Cache",
+                        "Register"
+                    ],
+                    "correct_answer": "Hard disk space used as RAM",
+                    "explanation": "Virtual memory extends RAM using disk",
+                    "difficulty": "hard",
+                    "topic": "Operating Systems",
+                    "points": 2,
+                    "times_attempted": 0,
+                    "times_correct": 0,
+                    "success_rate": 0
+                },
+                {
+                    "id": "7d809c2d",
+                    "question_text": "Which scheduling algorithm is preemptive?",
+                    "options": [
+                        "FCFS",
+                        "Round Robin",
+                        "SJF",
+                        "None"
+                    ],
+                    "correct_answer": "Round Robin",
+                    "explanation": "Round Robin uses time quantum",
+                    "difficulty": "hard",
+                    "topic": "Operating Systems",
+                    "points": 2,
+                    "times_attempted": 0,
+                    "times_correct": 0,
+                    "success_rate": 0
+                },
+                {
+                    "id": "dcf7ba7e",
+                    "question_text": "What is deadlock?",
+                    "options": [
+                        "Process crash",
+                        "Processes waiting forever",
+                        "Fast process",
+                        "None"
+                    ],
+                    "correct_answer": "Processes waiting forever",
+                    "explanation": "Deadlock = circular wait for resources",
+                    "difficulty": "hard",
+                    "topic": "Operating Systems",
+                    "points": 2,
+                    "times_attempted": 0,
+                    "times_correct": 0,
+                    "success_rate": 0
+                },
+                {
+                    "id": "6faa63be",
+                    "question_text": "What is a semaphore?",
+                    "options": [
+                        "Variable",
+                        "Synchronization tool",
+                        "File",
+                        "Process"
+                    ],
+                    "correct_answer": "Synchronization tool",
+                    "explanation": "Semaphore controls access to resources",
+                    "difficulty": "hard",
+                    "topic": "Operating Systems",
+                    "points": 2,
+                    "times_attempted": 0,
+                    "times_correct": 0,
+                    "success_rate": 0
+                },
+                {
+                    "id": "3308fbea",
+                    "question_text": "Which is Linux file system?",
+                    "options": [
+                        "NTFS",
+                        "ext4",
+                        "FAT32",
+                        "APFS"
+                    ],
+                    "correct_answer": "ext4",
+                    "explanation": "ext4 is standard Linux filesystem",
+                    "difficulty": "hard",
+                    "topic": "Operating Systems",
+                    "points": 1,
+                    "times_attempted": 0,
+                    "times_correct": 0,
+                    "success_rate": 0
+                },
+                {
+                    "id": "94c37b97",
+                    "question_text": "What is paging?",
+                    "options": [
+                        "Memory allocation",
+                        "Non-contiguous memory allocation",
+                        "File system",
+                        "None"
+                    ],
+                    "correct_answer": "Non-contiguous memory allocation",
+                    "explanation": "Paging divides memory into fixed pages",
+                    "difficulty": "hard",
+                    "topic": "Operating Systems",
+                    "points": 2,
+                    "times_attempted": 0,
+                    "times_correct": 0,
+                    "success_rate": 0
+                },
+                {
+                    "id": "f6c5fcfc",
+                    "question_text": "What is kernel?",
+                    "options": [
+                        "Shell",
+                        "Core of OS",
+                        "Application",
+                        "Driver"
+                    ],
+                    "correct_answer": "Core of OS",
+                    "explanation": "Kernel is core OS component",
+                    "difficulty": "hard",
+                    "topic": "Operating Systems",
+                    "points": 1,
+                    "times_attempted": 0,
+                    "times_correct": 0,
+                    "success_rate": 0
+                }
+            ],
+            "created_by": "system",
+            "time_limit": 25,
+            "description": "Processes, memory management, and more!",
+            "created_at": "2026-12-03T14:46:59.375616",
+            "is_active": true,
+            "total_points": 15,
+            "question_count": 10,
+            "attempts_count": 0
+        }
+    ]
+}

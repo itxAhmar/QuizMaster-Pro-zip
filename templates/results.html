@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Results - QuizMaster Pro</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='vendor/fontawesome/css/all.min.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/glass.css') }}">
+    <style>
+        .confetti-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 100;
+            overflow: hidden;
+        }
+
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            animation: confettiFall 3s forwards;
+        }
+
+        @keyframes confettiFall {
+            0% { transform: translateY(-10px) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+        }
+
+        .score-section { text-align: center; margin-bottom: 40px; }
+        .score-grade { font-size: 2.6em; margin-top: 14px; }
+        .score-grade i { background: var(--grad); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; }
+        .score-label { font-size: 1.05em; color: var(--ink-dim); margin-top: 6px; }
+        .result-title { font-size: 2em; font-weight: 800; margin-bottom: 8px; }
+        .result-title i { color: var(--accent-2); margin-right: 8px; }
+        .result-subtitle { font-size: 1.1em; color: var(--ink-dim); }
+
+        .review-section { padding: 30px; margin-bottom: 30px; }
+        .review-header { font-size: 1.5em; font-weight: 700; margin-bottom: 25px; display: flex; align-items: center; gap: 10px; }
+        .review-header i { color: var(--accent-2); }
+
+        .review-item {
+            background: rgba(0, 0, 0, 0.22);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 15px;
+            transition: transform 0.3s ease, background 0.3s ease;
+            border: 1px solid var(--glass-line-soft);
+            border-left: 4px solid;
+        }
+        .review-item.correct { border-left-color: #00c896; }
+        .review-item.wrong { border-left-color: #ff2e63; }
+        .review-item:hover { transform: translateX(8px); background: rgba(0, 0, 0, 0.32); }
+
+        .review-question { font-weight: 700; margin-bottom: 12px; line-height: 1.5; display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+        .review-answer { display: flex; flex-direction: column; gap: 8px; }
+        .answer-row { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 10px; font-size: 0.95em; }
+        .answer-row.your-answer { background: rgba(255, 46, 99, 0.16); }
+        .answer-row.your-answer.correct { background: rgba(0, 200, 150, 0.16); }
+        .answer-row.correct-answer { background: rgba(0, 200, 150, 0.16); }
+        .answer-icon { font-size: 1.15em; }
+        .answer-icon.ok { color: #00c896; }
+        .answer-icon.bad { color: #ff2e63; }
+
+        .explanation { margin-top: 12px; padding: 12px; background: rgba(124, 92, 255, 0.16); border: 1px solid rgba(124, 92, 255, 0.3); border-radius: 10px; font-size: 0.9em; line-height: 1.5; }
+        .explanation-label { font-weight: 700; color: #c4b5fd; margin-bottom: 5px; }
+        .explanation-label i { margin-right: 6px; }
+
+        .actions { display: flex; gap: 15px; justify-content: center; margin-top: 40px; flex-wrap: wrap; }
+        .points-chip { flex: 0 0 auto; }
+    </style>
+</head>
+<body>
+    <div class="aurora"><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span></div>
+    <div class="confetti-container" id="confettiContainer"></div>
+
+    <nav class="topnav">
+        <a class="brand" href="/dashboard"><span class="brand-mark"><i class="fa-solid fa-brain"></i></span>QuizMaster Pro</a>
+        <div class="nav-links">
+            <a class="nav-link" href="/dashboard"><i class="fa-solid fa-house"></i>Dashboard</a>
+            <a class="nav-link" href="/leaderboard"><i class="fa-solid fa-trophy"></i>Leaderboard</a>
+        </div>
+    </nav>
+
+    <div class="wrap">
+        <!-- Score Section -->
+        <div class="score-section fade-up">
+            <div class="result-title"><i class="fa-solid fa-wand-magic-sparkles"></i>Quiz Completed!</div>
+            <div class="result-subtitle">{{ result.quiz_title }}</div>
+            <div class="result-subtitle small" style="margin-top: 4px;">{{ result.total_questions }} questions</div>
+
+            <div class="score-ring" style="margin-top: 28px;">
+                <svg width="150" height="150" viewBox="0 0 150 150">
+                    <defs>
+                        <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" style="stop-color:#7c5cff" />
+                            <stop offset="50%" style="stop-color:#4f8cff" />
+                            <stop offset="100%" style="stop-color:#00d4ff" />
+                        </linearGradient>
+                    </defs>
+                    <circle class="ring-bg" cx="75" cy="75" r="65" fill="none" stroke-width="12" />
+                    <circle class="ring-fg" cx="75" cy="75" r="65" fill="none" stroke-width="12" stroke-dasharray="408" stroke-dashoffset="{{ 408 - (result.percentage / 100 * 408) }}" />
+                </svg>
+                <div class="ring-val">{{ result.percentage }}%</div>
+            </div>
+            <div class="score-grade"><i class="{{ result.grade_icon }}"></i></div>
+            <div class="score-label">Grade {{ result.grade }}</div>
+        </div>
+
+        <!-- Stats -->
+        <div class="grid grid-3" style="margin-bottom: 30px;">
+            <div class="stat-card glass glass-hover">
+                <div class="stat-ic green"><i class="fa-solid fa-circle-check"></i></div>
+                <div>
+                    <div class="stat-num" style="color: #00c896;">{{ result.correct_answers }}</div>
+                    <div class="stat-lbl">Correct</div>
+                </div>
+            </div>
+            <div class="stat-card glass glass-hover">
+                <div class="stat-ic pink"><i class="fa-solid fa-circle-xmark"></i></div>
+                <div>
+                    <div class="stat-num" style="color: #ff2e63;">{{ result.wrong_answers }}</div>
+                    <div class="stat-lbl">Wrong</div>
+                </div>
+            </div>
+            <div class="stat-card glass glass-hover">
+                <div class="stat-ic amber"><i class="fa-solid fa-forward"></i></div>
+                <div>
+                    <div class="stat-num" style="color: #ffb347;">{{ result.skipped_answers }}</div>
+                    <div class="stat-lbl">Skipped</div>
+                </div>
+            </div>
+            <div class="stat-card glass glass-hover">
+                <div class="stat-ic cyan"><i class="fa-solid fa-stopwatch"></i></div>
+                <div>
+                    <div class="stat-num">{{ result.time_formatted }}</div>
+                    <div class="stat-lbl">Time Taken</div>
+                </div>
+            </div>
+            <div class="stat-card glass glass-hover">
+                <div class="stat-ic"><i class="fa-solid fa-star"></i></div>
+                <div>
+                    <div class="stat-num">{{ result.score }}/{{ result.max_score }}</div>
+                    <div class="stat-lbl">Points</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Review Section -->
+        <div class="review-section glass glass-strong fade-up">
+            <div class="review-header"><i class="fa-solid fa-clipboard-list"></i>Question Review</div>
+            {% for qr in result.question_results %}
+            <div class="review-item {{ 'correct' if qr.is_correct else 'wrong' }}">
+                <div class="review-question">
+                    <span>{{ loop.index }}. {{ qr.question_text }}</span>
+                    <span class="chip points-chip"><i class="fa-solid fa-star"></i>{{ qr.earned }}/{{ qr.points }} pts</span>
+                </div>
+                <div class="review-answer">
+                    <div class="answer-row your-answer {{ 'correct' if qr.is_correct else '' }}">
+                        <span class="answer-icon {{ 'ok' if qr.is_correct else 'bad' }}"><i class="fa-solid {{ 'fa-circle-check' if qr.is_correct else 'fa-circle-xmark' }}"></i></span>
+                        <span><strong>Your Answer:</strong> {{ qr.user_answer if qr.user_answer else 'Skipped' }}</span>
+                    </div>
+                    {% if not qr.is_correct %}
+                    <div class="answer-row correct-answer">
+                        <span class="answer-icon ok"><i class="fa-solid fa-circle-check"></i></span>
+                        <span><strong>Correct Answer:</strong> {{ qr.correct_answer }}</span>
+                    </div>
+                    {% endif %}
+                </div>
+                {% if qr.explanation %}
+                <div class="explanation">
+                    <div class="explanation-label"><i class="fa-solid fa-lightbulb"></i>Explanation</div>
+                    {{ qr.explanation }}
+                </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Actions -->
+        <div class="actions fade-up">
+            <a href="/dashboard" class="btn btn-primary"><i class="fa-solid fa-house"></i>Dashboard</a>
+            <a href="/leaderboard" class="btn btn-glass"><i class="fa-solid fa-trophy"></i>Leaderboard</a>
+        </div>
+    </div>
+
+    <script>
+        // Create confetti
+        function createConfetti() {
+            const colors = ['#7c5cff', '#00d4ff', '#ff5ca8', '#00c896', '#ffb347', '#4f8cff'];
+            const container = document.getElementById('confettiContainer');
+
+            for (let i = 0; i < 100; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = Math.random() * 100 + '%';
+                confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.animationDelay = Math.random() * 3 + 's';
+                confetti.style.animationDuration = (2 + Math.random() * 2) + 's';
+                confetti.style.borderRadius = Math.random() > 0.5 ? '50%' : '0';
+                container.appendChild(confetti);
+            }
+        }
+
+        createConfetti();
+    </script>
+</body>
+</html>

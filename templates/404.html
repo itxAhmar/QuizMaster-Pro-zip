@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>404 - QuizMaster Pro</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='vendor/fontawesome/css/all.min.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/glass.css') }}">
+    <style>
+        .error-card { width: 100%; max-width: 560px; padding: 48px 36px; text-align: center; }
+        .error-code { font-size: 7em; font-weight: 800; line-height: 1; margin-bottom: 10px; }
+        .error-card .big-ic { font-size: 3.5em; color: var(--accent-2); margin-bottom: 20px; animation: bob 3s ease-in-out infinite; }
+        .error-title { font-size: 2em; margin-bottom: 15px; }
+        .error-desc { color: var(--ink-dim); margin-bottom: 30px; font-size: 1.1em; }
+    </style>
+</head>
+<body>
+    <div class="aurora"><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span></div>
+    <div class="center-wrap">
+        <div class="glass glass-strong glass-hover error-card fade-up">
+            <i class="fa-solid fa-circle-question big-ic"></i>
+            <div class="error-code grad-text">404</div>
+            <div class="error-title">Page Not Found</div>
+            <div class="error-desc">Looks like this question doesn't have an answer!</div>
+            <a href="/dashboard" class="btn btn-primary"><i class="fa-solid fa-house"></i> Go Home</a>
+        </div>
+    </div>
+</body>
+</html>

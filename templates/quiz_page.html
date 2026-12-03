@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz - QuizMaster Pro</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='vendor/fontawesome/css/all.min.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/glass.css') }}">
+    <style>
+        .timer-bar {
+            position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 100;
+            width: min(1180px, calc(100% - 28px));
+            display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
+            padding: 12px 22px;
+        }
+        .timer-bar .progress { flex: 1 1 200px; }
+        .quiz-info { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+        .quiz-container { max-width: 800px; margin: 110px auto 50px; padding: 0 20px; position: relative; z-index: 1; }
+        .question-card { padding: 40px; margin-bottom: 30px; }
+        .question-number {
+            font-size: 0.9em; color: var(--accent-2); font-weight: 700;
+            margin-bottom: 15px; text-transform: uppercase; letter-spacing: 2px;
+        }
+        .question-text { font-size: 1.4em; font-weight: 700; line-height: 1.5; margin-bottom: 30px; }
+        .options-grid { display: grid; gap: 15px; }
+        .option-btn:hover { transform: translateX(4px); }
+        .quiz-nav { display: flex; justify-content: space-between; align-items: center; margin-top: 30px; }
+        .question-dots { display: flex; gap: 8px; justify-content: center; margin-top: 30px; }
+        .dot {
+            width: 12px; height: 12px; border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3); cursor: pointer; transition: all 0.3s;
+        }
+        .dot.active { background: var(--accent); transform: scale(1.3); }
+        .dot.answered { background: #00c896; }
+        .submit-modal { text-align: center; max-width: 400px; width: 90%; }
+        .submit-modal h2 { font-size: 1.8em; margin-bottom: 15px; }
+        .submit-modal h2 i { color: var(--accent-2); margin-right: 8px; }
+        .submit-modal p { color: var(--ink-dim); margin-bottom: 25px; line-height: 1.6; }
+        .submit-actions { display: flex; gap: 15px; justify-content: center; }
+        .loader-text { margin-top: 20px; font-size: 1.2em; color: var(--accent-2); font-weight: 700; }
+    </style>
+</head>
+<body>
+    <div class="aurora"><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span></div>
+
+    <!-- Timer -->
+    <div class="timer-bar glass-strong">
+        <div class="timer-pill" id="timer">
+            <i class="fa-solid fa-bolt"></i> <span id="timeDisplay">{{ time_limit }}:00</span>
+        </div>
+        <div class="progress">
+            <span id="progressBar"></span>
+        </div>
+        <div class="quiz-info">
+            <span class="chip chip-topic"><i class="fa-solid fa-clipboard-list"></i> {{ quiz.title }}</span>
+            <span class="chip"><i class="fa-solid fa-circle-question"></i> {{ quiz.question_count }} Questions</span>
+        </div>
+    </div>
+
+    <!-- Quiz Container -->
+    <div class="quiz-container">
+        <div id="questionContainer"></div>
+
+        <div class="quiz-nav">
+            <button class="btn btn-glass" id="prevBtn" onclick="prevQuestion()" disabled>
+                <i class="fa-solid fa-arrow-left"></i> Previous
+            </button>
+            <button class="btn btn-primary" id="nextBtn" onclick="nextQuestion()">
+                Next <i class="fa-solid fa-arrow-right"></i>
+            </button>
+        </div>
+
+        <div class="question-dots" id="questionDots"></div>
+    </div>
+
+    <!-- Submit Confirmation -->
+    <div class="overlay" id="submitOverlay">
+        <div class="submit-modal glass-strong">
+            <h2><i class="fa-solid fa-bullseye"></i> Ready to Submit?</h2>
+            <p>You have answered <span id="answeredCount">0</span> out of {{ quiz.question_count }} questions.<br>Are you sure you want to submit?</p>
+            <div class="submit-actions">
+                <button class="btn btn-glass" onclick="closeSubmitModal()">Review</button>
+                <button class="btn btn-primary" onclick="submitQuiz()">Submit Quiz</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading -->
+    <div class="overlay" id="loadingOverlay">
+        <div class="big-ic spin"><i class="fa-solid fa-bolt"></i></div>
+        <div class="loader-text">Calculating your results...</div>
+    </div>
+
+    <script>
+        const quizData = {{ quiz | tojson }};
+        const questions = {{ questions | tojson }};
+        const timeLimit = {{ time_limit }} * 60; // seconds
+
+        let currentQuestion = 0;
+        let answers = {};
+        let timeRemaining = timeLimit;
+        let timerInterval;
+
+        // Initialize
+        function init() {
+            renderQuestion(0);
+            renderDots();
+            startTimer();
+            updateNavButtons();
+        }
+
+        function renderQuestion(index) {
+            const q = questions[index];
+            const container = document.getElementById('questionContainer');
+
+            container.innerHTML = `
+                <div class="question-card glass-strong">
+                    <div class="question-number">Question ${index + 1} of ${questions.length}</div>
+                    <div class="question-text">${q.question_text}</div>
+                    <div class="options-grid">
+                        ${q.options.map((opt, i) => `
+                            <button type="button" class="option-btn ${answers[q.id] === opt ? 'selected' : ''}"
+                                 onclick="selectAnswer('${q.id}', '${opt.replace(/'/g, "\'")}')">
+                                <span class="opt-letter">${String.fromCharCode(65 + i)}</span>
+                                <span>${opt}</span>
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+
+            // Animate
+            const card = container.querySelector('.question-card');
+            card.style.animation = 'none';
+            card.offsetHeight; // Trigger reflow
+            card.style.animation = 'fadeUp 0.6s';
+        }
+
+        function selectAnswer(questionId, answer) {
+            answers[questionId] = answer;
+            renderQuestion(currentQuestion);
+            updateDots();
+        }
+
+        function nextQuestion() {
+            if (currentQuestion < questions.length - 1) {
+                currentQuestion++;
+                renderQuestion(currentQuestion);
+                updateNavButtons();
+                updateDots();
+            } else {
+                showSubmitModal();
+            }
+        }
+
+        function prevQuestion() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                renderQuestion(currentQuestion);
+                updateNavButtons();
+                updateDots();
+            }
+        }
+
+        function updateNavButtons() {
+            document.getElementById('prevBtn').disabled = currentQuestion === 0;
+
+            const nextBtn = document.getElementById('nextBtn');
+            if (currentQuestion === questions.length - 1) {
+                nextBtn.innerHTML = 'Submit Quiz <i class="fa-solid fa-circle-check"></i>';
+                nextBtn.className = 'btn btn-success';
+            } else {
+                nextBtn.innerHTML = 'Next <i class="fa-solid fa-arrow-right"></i>';
+                nextBtn.className = 'btn btn-primary';
+            }
+        }
+
+        function renderDots() {
+            const dotsContainer = document.getElementById('questionDots');
+            dotsContainer.innerHTML = questions.map((q, i) => `
+                <div class="dot ${i === 0 ? 'active' : ''} ${answers[q.id] ? 'answered' : ''}"
+                     onclick="goToQuestion(${i})"></div>
+            `).join('');
+        }
+
+        function updateDots() {
+            const dots = document.querySelectorAll('.dot');
+            dots.forEach((dot, i) => {
+                dot.classList.toggle('active', i === currentQuestion);
+                dot.classList.toggle('answered', !!answers[questions[i].id]);
+            });
+        }
+
+        function goToQuestion(index) {
+            currentQuestion = index;
+            renderQuestion(index);
+            updateNavButtons();
+            updateDots();
+        }
+
+        // Timer
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                timeRemaining--;
+                updateTimerDisplay();
+
+                if (timeRemaining <= 0) {
+                    clearInterval(timerInterval);
+                    submitQuiz();
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timeRemaining / 60);
+            const seconds = timeRemaining % 60;
+            document.getElementById('timeDisplay').textContent =
+                `${minutes}:${seconds.toString().padStart(2, '0')}`;
+
+            const progress = ((timeLimit - timeRemaining) / timeLimit) * 100;
+            const progressBar = document.getElementById('progressBar');
+            progressBar.style.width = progress + '%';
+
+            const timer = document.getElementById('timer');
+            if (timeRemaining < 60) {
+                timer.className = 'timer-pill low';
+            } else if (timeRemaining < 180) {
+                timer.className = 'timer-pill';
+            }
+        }
+
+        // Submit
+        function showSubmitModal() {
+            const answered = Object.keys(answers).length;
+            document.getElementById('answeredCount').textContent = answered;
+            document.getElementById('submitOverlay').classList.add('active');
+        }
+
+        function closeSubmitModal() {
+            document.getElementById('submitOverlay').classList.remove('active');
+        }
+
+        async function submitQuiz() {
+            clearInterval(timerInterval);
+            document.getElementById('submitOverlay').classList.remove('active');
+            document.getElementById('loadingOverlay').classList.add('active');
+
+            try {
+                const response = await fetch('/api/quiz/submit', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        quiz_id: quizData.id,
+                        answers: answers
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    window.location.href = data.redirect;
+                }
+            } catch (err) {
+                alert('Error submitting quiz. Please try again.');
+                document.getElementById('loadingOverlay').classList.remove('active');
+            }
+        }
+
+        // Initialize
+        init();
+    </script>
+</body>
+</html>

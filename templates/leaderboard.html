@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leaderboard - QuizMaster Pro</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='vendor/fontawesome/css/all.min.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/glass.css') }}">
+    <style>
+        .page-head { text-align: center; }
+        .page-head h1 { font-size: 2.6em; }
+        .page-head h1 i { color: #f6c453; margin-right: 10px; }
+
+        .podium { display: flex; justify-content: center; align-items: flex-end; gap: 20px; margin-bottom: 40px; }
+        .podium-item { text-align: center; transition: transform 0.3s ease; }
+        .podium-item:hover { transform: translateY(-10px); }
+        .podium-item.first { order: 2; }
+        .podium-item.second { order: 1; }
+        .podium-item.third { order: 3; }
+        .podium-item .avatar { width: 72px; height: 72px; flex-basis: 72px; font-size: 1.8em; margin: 0 auto 12px; }
+        .podium-rank {
+            width: 60px; height: 60px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.5em; font-weight: 800; margin: 0 auto 15px; color: #fff;
+        }
+        .podium-item.first .podium-rank { background: linear-gradient(135deg, #f6c453, #d4a017); box-shadow: 0 5px 20px rgba(246, 196, 83, 0.4); }
+        .podium-item.second .podium-rank { background: linear-gradient(135deg, #cbd5e1, #94a3b8); box-shadow: 0 5px 20px rgba(148, 163, 184, 0.4); }
+        .podium-item.third .podium-rank { background: linear-gradient(135deg, #d08a4e, #9c6644); box-shadow: 0 5px 20px rgba(208, 138, 78, 0.4); }
+        .podium-name { font-size: 1.3em; font-weight: 700; margin-bottom: 5px; }
+        .podium-score { font-size: 1.5em; font-weight: 800; }
+        .podium-bar { width: 150px; border-radius: 15px 15px 0 0; margin-top: 20px; }
+        .podium-item.first .podium-bar { height: 150px; background: linear-gradient(180deg, rgba(246, 196, 83, 0.3) 0%, rgba(246, 196, 83, 0.08) 100%); }
+        .podium-item.second .podium-bar { height: 100px; background: linear-gradient(180deg, rgba(203, 213, 225, 0.3) 0%, rgba(148, 163, 184, 0.08) 100%); }
+        .podium-item.third .podium-bar { height: 70px; background: linear-gradient(180deg, rgba(208, 138, 78, 0.3) 0%, rgba(156, 102, 68, 0.08) 100%); }
+
+        .leaderboard-card { padding: 30px; margin-bottom: 30px; }
+        .tbl .player-cell { display: flex; align-items: center; gap: 14px; }
+        .tbl .player-name { font-weight: 700; font-size: 1.05em; }
+        .tbl .player-rank { font-size: 0.85em; color: var(--ink-faint); }
+        .tbl .score-cell { font-size: 1.25em; font-weight: 800; color: #f6c453; }
+        .tbl tr.top-three { background: rgba(124, 92, 255, 0.12); }
+        .tbl tr.top-three:hover { background: rgba(124, 92, 255, 0.18); }
+        .tbl .attempts-cell { text-align: center; }
+        .back-row { text-align: center; }
+    </style>
+</head>
+<body>
+    <div class="aurora"><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span></div>
+
+    <nav class="topnav">
+        <a class="brand" href="/dashboard"><span class="brand-mark"><i class="fa-solid fa-brain"></i></span>QuizMaster Pro</a>
+        <div class="nav-links">
+            <a class="nav-link" href="/dashboard"><i class="fa-solid fa-house"></i>Dashboard</a>
+            <a class="nav-link active" href="/leaderboard"><i class="fa-solid fa-trophy"></i>Leaderboard</a>
+        </div>
+    </nav>
+
+    <div class="wrap">
+        <div class="page-head">
+            <h1><i class="fa-solid fa-trophy"></i><span class="grad-text">Leaderboard</span></h1>
+            <p>Top performers across all quizzes</p>
+        </div>
+
+        {% if leaderboard | length >= 3 %}
+        <div class="podium fade-up">
+            <div class="podium-item second">
+                <div class="podium-rank">2</div>
+                <div class="avatar silver"><i class="{{ leaderboard[1].avatar }}"></i></div>
+                <div class="podium-name">{{ leaderboard[1].full_name }}</div>
+                <div class="podium-score grad-text">{{ leaderboard[1].total_score }} pts</div>
+                <div class="podium-bar"></div>
+            </div>
+            <div class="podium-item first">
+                <div class="podium-rank">1</div>
+                <div class="avatar gold"><i class="{{ leaderboard[0].avatar }}"></i></div>
+                <div class="podium-name">{{ leaderboard[0].full_name }}</div>
+                <div class="podium-score grad-text">{{ leaderboard[0].total_score }} pts</div>
+                <div class="podium-bar"></div>
+            </div>
+            <div class="podium-item third">
+                <div class="podium-rank">3</div>
+                <div class="avatar bronze"><i class="{{ leaderboard[2].avatar }}"></i></div>
+                <div class="podium-name">{{ leaderboard[2].full_name }}</div>
+                <div class="podium-score grad-text">{{ leaderboard[2].total_score }} pts</div>
+                <div class="podium-bar"></div>
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="leaderboard-card glass glass-strong fade-up">
+            {% if leaderboard %}
+            <div class="tbl-wrap">
+                <table class="tbl">
+                    <thead>
+                        <tr>
+                            <th>Rank</th>
+                            <th>Player</th>
+                            <th>Total Score</th>
+                            <th>Average</th>
+                            <th>Quizzes</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for entry in leaderboard %}
+                        <tr class="{{ 'top-three' if entry.position <= 3 else '' }}">
+                            <td>
+                                {% if entry.position == 1 %}
+                                <span class="rank-badge"><i class="fa-solid fa-medal"></i>#{{ entry.position }}</span>
+                                {% elif entry.position == 2 %}
+                                <span class="rank-badge"><i class="fa-solid fa-medal"></i>#{{ entry.position }}</span>
+                                {% elif entry.position == 3 %}
+                                <span class="rank-badge"><i class="fa-solid fa-medal"></i>#{{ entry.position }}</span>
+                                {% else %}
+                                <strong>#{{ entry.position }}</strong>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="player-cell">
+                                    <span class="avatar {{ 'gold' if entry.position == 1 else 'silver' if entry.position == 2 else 'bronze' if entry.position == 3 else '' }}"><i class="{{ entry.avatar }}"></i></span>
+                                    <span>
+                                        <span class="player-name">{{ entry.full_name }}</span><br>
+                                        <span class="player-rank">{{ entry.rank }}</span>
+                                    </span>
+                                </div>
+                            </td>
+                            <td class="score-cell">{{ entry.total_score }}</td>
+                            <td>{{ entry.average_score }}%</td>
+                            <td class="attempts-cell">{{ entry.total_attempts }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <i class="fa-solid fa-trophy"></i>
+                <p>No leaderboard entries yet. Be the first to take a quiz.</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="back-row fade-up">
+            <a href="/dashboard" class="btn btn-primary"><i class="fa-solid fa-house"></i>Back to Dashboard</a>
+        </div>
+    </div>
+</body>
+</html>
