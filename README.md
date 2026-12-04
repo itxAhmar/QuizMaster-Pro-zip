@@ -27,10 +27,12 @@ Then open http://127.0.0.1:5000 in your browser.
 
 ## Demo Accounts
 
-| Role | Email | Password |
-|------|-------|----------|
-| Admin | admin@quizmaster.com | admin123 |
-| Student | student1@test.com | student123 |
+Login is by **username**, not email.
+
+| Role | Username | Password |
+|------|----------|----------|
+| Admin | admin | admin123 |
+| Student | student1 | student123 |
 
 ## Security Notes
 
