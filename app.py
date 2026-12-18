@@ -2,6 +2,9 @@ from flask import Flask, render_template, request, jsonify, session, redirect, u
 from functools import wraps
 import json
 import os
+import shutil
+import tempfile
+import threading
 import time
 from datetime import datetime
 
@@ -18,23 +21,57 @@ app = Flask(__name__)
 app.secret_key = os.environ.get('SECRET_KEY', 'dev-only-change-me')
 
 # ============ DATABASE MANAGERS ============
-class JSONDatabase:
-    def __init__(self, filepath='data/database.json'):
-        self.filepath = filepath
-        self._ensure_file()
+# Seed data (committed, read-only demo content) is separate from runtime
+# data (created on first run, git-ignored, never committed):
+#   data/seed_users.json    -> $QUIZMASTER_RUNTIME_DIR/users.json
+#   data/seed_quizzes.json  -> $QUIZMASTER_RUNTIME_DIR/quizzes.json
+# Legacy local files data/database.json / data/quizzes.json, if present,
+# are copied to the runtime location once so existing local users survive.
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+RUNTIME_DIR = os.environ.get(
+    'QUIZMASTER_RUNTIME_DIR', os.path.join(BASE_DIR, 'data', 'runtime'))
 
-    def _ensure_file(self):
-        os.makedirs(os.path.dirname(self.filepath), exist_ok=True)
-        if not os.path.exists(self.filepath):
-            self._save_data({"users": []})
+def _bootstrap_runtime_file(runtime_path, seed_path, legacy_path, empty):
+    os.makedirs(os.path.dirname(runtime_path), exist_ok=True)
+    if os.path.exists(runtime_path):
+        return
+    for source in (legacy_path, seed_path):
+        if source and os.path.exists(source):
+            shutil.copyfile(source, runtime_path)
+            return
+    with open(runtime_path, 'w') as f:
+        json.dump(empty, f, indent=4)
+
+def atomic_write_json(filepath, data):
+    """Write JSON via temp file + os.replace so a crash cannot corrupt it."""
+    directory = os.path.dirname(filepath) or '.'
+    os.makedirs(directory, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(dir=directory, suffix='.tmp')
+    try:
+        with os.fdopen(fd, 'w') as f:
+            json.dump(data, f, indent=4)
+        os.replace(tmp, filepath)
+    except BaseException:
+        if os.path.exists(tmp):
+            os.unlink(tmp)
+        raise
+
+class JSONDatabase:
+    def __init__(self, filepath=None):
+        self.filepath = filepath or os.path.join(RUNTIME_DIR, 'users.json')
+        self._lock = threading.Lock()
+        _bootstrap_runtime_file(
+            self.filepath,
+            os.path.join(BASE_DIR, 'data', 'seed_users.json'),
+            os.path.join(BASE_DIR, 'data', 'database.json'),
+            {"users": []})
 
     def _load_data(self):
         with open(self.filepath, 'r') as f:
             return json.load(f)
 
     def _save_data(self, data):
-        with open(self.filepath, 'w') as f:
-            json.dump(data, f, indent=4)
+        atomic_write_json(self.filepath, data)
 
     def get_all_users(self):
         return self._load_data()["users"]
@@ -47,28 +84,56 @@ class JSONDatabase:
         return None
 
     def save_user(self, user_obj):
+      with self._lock:
         data = self._load_data()
         users = data["users"]
-
         for i, u in enumerate(users):
             if u["username"] == user_obj.username:
                 users[i] = user_obj.to_dict()
                 break
         else:
             users.append(user_obj.to_dict())
-
         self._save_data(data)
         return True
 
     def delete_user(self, username):
-        data = self._load_data()
-        data["users"] = [u for u in data["users"] if u["username"] != username]
-        self._save_data(data)
+        with self._lock:
+            data = self._load_data()
+            data["users"] = [u for u in data["users"] if u["username"] != username]
+            self._save_data(data)
         return True
 
 # Initialize
 db = JSONDatabase()
-quiz_manager = QuizManager()
+_bootstrap_runtime_file(
+    os.path.join(RUNTIME_DIR, 'quizzes.json'),
+    os.path.join(BASE_DIR, 'data', 'seed_quizzes.json'),
+    os.path.join(BASE_DIR, 'data', 'quizzes.json'),
+    {"quizzes": []})
+def _repair_duplicate_options(path):
+    """Fix duplicate options inherited from legacy/seed quiz data in place."""
+    try:
+        with open(path) as f:
+            data = json.load(f)
+    except (OSError, ValueError):
+        return
+    changed = False
+    for quiz in data.get("quizzes", []):
+        for q in quiz.get("questions", []):
+            seen, fixed = set(), []
+            for opt in q.get("options", []):
+                if opt in seen:
+                    opt = "Sorts a list" if q.get("question_text", "").startswith("What does len()") else f"{opt} (alternative)"
+                    while opt in seen:
+                        opt += " "
+                    changed = True
+                seen.add(opt); fixed.append(opt)
+            q["options"] = fixed
+    if changed:
+        atomic_write_json(path, data)
+
+_repair_duplicate_options(os.path.join(RUNTIME_DIR, 'quizzes.json'))
+quiz_manager = QuizManager(os.path.join(RUNTIME_DIR, 'quizzes.json'))
 
 # ============ PRE-LOADED QUIZZES (50 MCQs - 5 Topics) ============
 def seed_default_quizzes():
@@ -80,7 +145,7 @@ def seed_default_quizzes():
     python_questions = [
         {"question_text": "What is the output of print(2 ** 3)?", "options": ["6", "8", "9", "4"], "correct_answer": "8", "explanation": "** is exponentiation operator", "points": 1},
         {"question_text": "Which of these is NOT a Python data type?", "options": ["List", "Dictionary", "Array", "Tuple"], "correct_answer": "Array", "explanation": "Python has list, not array natively", "points": 1},
-        {"question_text": "What does len() function do?", "options": ["Returns length", "Returns length", "Converts to string", "None of these"], "correct_answer": "Returns length", "explanation": "len() returns number of items", "points": 1},
+        {"question_text": "What does len() function do?", "options": ["Returns length", "Sorts a list", "Converts to string", "None of these"], "correct_answer": "Returns length", "explanation": "len() returns number of items", "points": 1},
         {"question_text": "What is the correct file extension for Python?", "options": [".py", ".python", ".pt", ".p"], "correct_answer": ".py", "explanation": ".py is standard extension", "points": 1},
         {"question_text": "Which keyword is used for function in Python?", "options": ["func", "def", "function", "define"], "correct_answer": "def", "explanation": "def keyword defines functions", "points": 1},
         {"question_text": "What is a lambda function?", "options": ["Anonymous function", "Named function", "Loop function", "Module function"], "correct_answer": "Anonymous function", "explanation": "Lambda creates anonymous functions", "points": 2},
@@ -260,15 +325,17 @@ def register():
         email = data.get('email')
         password = data.get('password')
         full_name = data.get('full_name', '')
-        is_admin = data.get('is_admin', False)
+        # Role is assigned by the server, never by the request: any
+        # is_admin/role value in a public registration payload is ignored.
+        if not username or not email or not password or len(password) < 8:
+            return jsonify({"success": False,
+                            "message": "Username, email and a password of "
+                                       "at least 8 characters are required!"}), 400
 
         if db.get_user(username):
             return jsonify({"success": False, "message": "Username already exists!"}), 400
 
-        if is_admin:
-            user = Admin(username, email, password, full_name)
-        else:
-            user = User(username, email, password, full_name)
+        user = User(username, email, password, full_name)
         user.set_password(password)
 
         db.save_user(user)

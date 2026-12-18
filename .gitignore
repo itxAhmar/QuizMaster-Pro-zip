@@ -1,3 +1,7 @@
 __pycache__/
 *.pyc
 .venv*/
+# Runtime data is created on first run from data/seed_*.json — never commit it.
+data/runtime/
+data/database.json
+data/quizzes.json

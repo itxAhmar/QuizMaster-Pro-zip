@@ -9,6 +9,14 @@ class Question:
 
     def __init__(self, question_text, options, correct_answer, 
                  explanation="", difficulty="medium", topic="general", points=1):
+        options = list(options or [])
+        if len(options) < 2:
+            raise ValueError("a question needs at least two options")
+        if len(set(map(str, options))) != len(options):
+            raise ValueError(f"duplicate options for question: {question_text!r}")
+        if correct_answer not in options:
+            raise ValueError(
+                f"correct_answer {correct_answer!r} is not one of the options")
         self.id = str(uuid.uuid4())[:8]
         self.question_text = question_text
         self.options = options

@@ -1,6 +1,8 @@
 import uuid
 import json
 import os
+import tempfile
+import threading
 from datetime import datetime
 from .question import Question
 
@@ -112,8 +114,18 @@ class QuizManager:
             return json.load(f)
 
     def _save_data(self, data):
-        with open(self.filepath, 'w') as f:
-            json.dump(data, f, indent=4)
+        # Atomic replace: a crash mid-write cannot corrupt quizzes.json.
+        directory = os.path.dirname(self.filepath) or '.'
+        os.makedirs(directory, exist_ok=True)
+        fd, tmp = tempfile.mkstemp(dir=directory, suffix='.tmp')
+        try:
+            with os.fdopen(fd, 'w') as f:
+                json.dump(data, f, indent=4)
+            os.replace(tmp, self.filepath)
+        except BaseException:
+            if os.path.exists(tmp):
+                os.unlink(tmp)
+            raise
 
     def _load_quizzes(self):
         data = self._load_data()
